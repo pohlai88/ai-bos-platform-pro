@@ -1,0 +1,67 @@
+# 🚀 AI-BOS Cursor Ignore Configuration
+#
+# This file overrides .gitignore to allow .env files for development reference
+# while maintaining security by not committing them to version control.
+
+# Allow .env files for development reference
+!.env*
+!.env.local
+!.env.development
+!.env.production
+!.env.staging
+!.env.template
+!.env.example
+!.env.validation.json
+
+# Still ignore node_modules and other build artifacts
+node_modules/
+.next/
+dist/
+build/
+.turbo/
+*.tsbuildinfo
+
+# Ignore logs and temporary files
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Ignore IDE and editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Ignore package manager files
+pnpm-lock.yaml
+yarn.lock
+package-lock.json
+
+# Ignore test coverage
+coverage/
+.nyc_output/
+
+# Ignore environment files that should remain private
+.env.guard.local
+.env.secret
+.env.private
+
+# Allow all source files
+!src/
+!apps/
+!packages/
+!scripts/
+!docs/
+!manifests/
+
+# Allow configuration files
+!*.config.*
+!*.json
+!*.js
+!*.ts
+!*.tsx
+!*.jsx
+!*.md

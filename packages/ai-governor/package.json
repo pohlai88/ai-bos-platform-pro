@@ -1,0 +1,25 @@
+{
+  "name": "@ai-bos/ai-governor",
+  "version": "0.1.0-foundation",
+  "description": "AI model orchestration and governance for AI-BOS",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "typeCheck": "tsc --noEmit",
+    "lint": "eslint src --ext .ts,.tsx",
+    "test": "vitest run",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@ai-bos/types": "workspace:*",
+    "@ai-bos/shared-infrastructure": "workspace:*",
+    "@ai-bos/logger": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.1"
+  }
+}

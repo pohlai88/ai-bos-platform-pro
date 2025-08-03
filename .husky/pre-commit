@@ -1,0 +1,31 @@
+#!/usr/bin/env sh
+. "$(dirname -- "$0")/_/husky.sh"
+
+echo "🎯 WORKSPACE PRE-COMMIT: STANDARDIZED PREVENTION"
+
+# 🚫 BLOCKING CHECKS - NO COMMIT IF FAILS
+echo "🔍 TypeScript type checking..."
+pnpm type-check:workspace || {
+  echo "❌ TypeScript errors found. Fix before commit!"
+  exit 1
+}
+
+echo "🔍 ESLint workspace checks..."
+pnpm lint:workspace || {
+  echo "❌ ESLint errors found. Fix before commit!"
+  exit 1
+}
+
+echo "🔍 Unused code check..."
+pnpm check:unused || {
+  echo "❌ Unused code found. Fix before commit!"
+  exit 1
+}
+
+# ⚠️ WARNING CHECKS - ALLOW COMMIT BUT WARN
+echo "🔍 Code formatting check..."
+pnpm format:check || {
+  echo "⚠️ Code formatting issues found. Run 'pnpm format' to fix."
+}
+
+echo "✅ WORKSPACE PRE-COMMIT PASSED - CODE IS CLEAN!"

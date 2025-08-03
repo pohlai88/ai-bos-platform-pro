@@ -1,0 +1,52 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // 🎯 WORKSPACE STANDARDIZATION - ALL PACKAGES INHERIT
+    "strict": true,
+    "noImplicitAny": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "strictNullChecks": true,
+    
+    // 📦 MODULE SAFETY
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    
+    // 🚀 PERFORMANCE
+    "incremental": true,
+    "sourceMap": true,
+    "declaration": true,
+    
+    // 🎯 TARGET & MODULE
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    
+    // 📁 WORKSPACE PATH MAPPING
+    "baseUrl": ".",
+    "paths": {
+      "@ai-bos/*": ["packages/*/src"],
+      "@apps/*": ["apps/*/src"],
+      "@manifests/*": ["manifests/*"],
+      "@scripts/*": ["scripts/*"],
+      "@test/*": ["test/*"]
+    }
+  },
+  "include": [
+    "apps/**/*",
+    "packages/**/*",
+    "scripts/**/*",
+    "test/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist",
+    "build",
+    "**/*.test.ts",
+    "**/*.spec.ts",
+    "scripts/validate.js"
+  ]
+} 

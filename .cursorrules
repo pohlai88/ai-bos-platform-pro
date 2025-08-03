@@ -1,0 +1,77 @@
+# 🚀 **AI-BOS Cursor Configuration**
+
+## **📁 File Access Rules**
+
+### **✅ Allowed File Types**
+
+- All source code files (`.ts`, `.tsx`, `.js`, `.jsx`, `.json`, `.md`)
+- Configuration files (`.config.js`, `.config.ts`, `turbo.json`, `package.json`)
+- Environment files (`.env*`, `.env.local`, `.env.template`) - **TEMPORARILY ALLOWED**
+- Documentation files (`.md`, `.txt`)
+- Test files (`.test.ts`, `.test.tsx`, `.spec.ts`)
+
+### **🔓 Override Ignore Patterns**
+
+- **Override .gitignore**: Allow `.env*` files for development reference
+- **Override .cursorignore**: Explicitly allow environment files
+- **Security**: Files remain gitignored (not committed to version control)
+
+### **🔧 Development Environment**
+
+- **Purpose**: Development and debugging
+- **Scope**: Full project access for environment configuration
+- **Security**: Temporary access for development reference only
+
+### **📋 Environment File Access**
+
+```
+# Temporarily allow .env file access for development reference
+.env
+.env.local
+.env.development
+.env.production
+.env.template
+.env.example
+```
+
+### **⚠️ Security Notes**
+
+- This is a **temporary configuration** for development
+- Environment files contain sensitive information
+- Remove or restrict access after development phase
+- Never commit actual .env files to version control
+
+### **🎯 Development Focus**
+
+- Frontend and backend integration
+- Environment configuration management
+- API endpoint configuration
+- Database connection setup
+- Security token management
+
+### **📊 Project Structure**
+
+```
+apps/
+├── frontend/     # Next.js frontend application
+├── backend/      # Express.js backend API
+└── admin-dashboard/  # Admin interface
+
+packages/
+├── shared-infrastructure/  # Shared utilities
+└── [other packages]       # Additional packages
+```
+
+### **🔍 File Patterns**
+
+- **Source**: `src/**/*.{ts,tsx,js,jsx}`
+- **Config**: `*.config.{js,ts}`, `package.json`, `turbo.json`
+- **Env**: `.env*` (temporary)
+- **Docs**: `docs/**/*.md`, `*.md`
+- **Tests**: `**/*.{test,spec}.{ts,tsx,js,jsx}`
+
+---
+
+**📅 Created**: December 2024
+**🎯 Purpose**: Development environment configuration
+**⚠️ Security**: Temporary access for development reference

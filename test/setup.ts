@@ -3,9 +3,12 @@ import { mockReset } from 'vitest-mock-extended';
 
 // Global test setup
 beforeAll(() => {
-    // Set test environment
-    process.env.NODE_ENV = 'test';
-    process.env.LOG_LEVEL = 'error';
+    // Set test environment using Object.defineProperty for read-only properties
+    Object.defineProperty(process.env, 'NODE_ENV', {
+        value: 'test',
+        writable: false,
+    });
+    process.env['LOG_LEVEL'] = 'error';
 
     // Mock console methods to reduce noise in tests
     global.console = {
@@ -35,8 +38,11 @@ export const testUtils = {
 
     // Reset environment variables
     resetEnv: () => {
-        process.env.NODE_ENV = 'test';
-        process.env.LOG_LEVEL = 'error';
+        Object.defineProperty(process.env, 'NODE_ENV', {
+            value: 'test',
+            writable: false,
+        });
+        process.env['LOG_LEVEL'] = 'error';
     },
 
     // Create test manifest

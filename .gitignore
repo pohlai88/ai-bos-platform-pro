@@ -8,6 +8,10 @@ dist/
 build/
 .next/
 out/
+**/dist/
+**/.turbo/
+**/tsconfig.tsbuildinfo
+**/node_modules/
 
 # Environment variables
 .env
@@ -79,10 +83,11 @@ tmp/
 temp/
 
 # Editor directories and files
-.vscode/*
-!.vscode/extensions.json
-!.vscode/settings.json
-.idea
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
 .DS_Store
 *.suo
 *.ntvs*
@@ -114,3 +119,6 @@ playwright/.cache/
 # AI-BOS specific
 *.log
 .env.guard.local
+
+# Platform credentials (sensitive)
+PLATFORM-CREDENTIALS.md

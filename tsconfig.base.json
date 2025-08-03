@@ -24,7 +24,7 @@
       "@ai-bos/shared-infrastructure": ["packages/shared-infrastructure/src"],
       "@ai-bos/types": ["packages/types/src"],
       "@ai-bos/logger": ["packages/logger/src"],
-      "@ai-bos/backend-core": ["packages/backend-core/src"]
+
     },
     "noImplicitAny": true,
     "noImplicitReturns": true,

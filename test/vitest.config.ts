@@ -36,7 +36,7 @@ export default defineConfig({
             '@ai-bos/shared-infrastructure': resolve(__dirname, '../packages/shared-infrastructure/src'),
             '@ai-bos/types': resolve(__dirname, '../packages/types/src'),
             '@ai-bos/logger': resolve(__dirname, '../packages/logger/src'),
-            '@ai-bos/backend-core': resolve(__dirname, '../packages/backend-core/src'),
+        
         },
     },
 });

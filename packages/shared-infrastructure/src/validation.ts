@@ -53,7 +53,7 @@ export function validate<T>(schema: z.ZodSchema<T>, value: unknown): { success: 
     if (result.success) {
         return { success: true, data: result.data };
     } else {
-        return { success: false, error: result.error.issues[0]?.message || 'Validation failed' };
+        return { success: false, error: result.error.issues[0]?.message ?? 'Validation failed' };
     }
 }
 

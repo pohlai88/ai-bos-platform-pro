@@ -1,29 +1,30 @@
 {
-    "name": "@ai-bos/backend",
-    "version": "0.1.0-foundation",
-    "description": "AI-BOS Backend Application",
-    "private": true,
-    "scripts": {
-        "dev": "next dev",
-        "build": "next build",
-        "start": "next start",
-        "lint": "eslint . --ext .ts,.tsx",
-        "type-check": "tsc --noEmit",
-        "test": "vitest",
-        "clean": "rm -rf .next"
-    },
-    "dependencies": {
-        "next": "^14.0.0",
-        "@ai-bos/types": "workspace:*",
-        "@ai-bos/logger": "workspace:*",
-        "@ai-bos/shared-infrastructure": "workspace:*",
-        "@ai-bos/backend-core": "workspace:*"
-    },
-    "devDependencies": {
-        "@types/node": "^24.1.0",
-        "typescript": "^5.8.3",
-        "eslint": "^9.32.0",
-        "eslint-config-next": "^14.0.0",
-        "vitest": "^3.2.4"
-    }
+  "name": "@ai-bos/backend",
+  "version": "0.1.0-foundation",
+  "description": "AI-BOS Backend Application",
+  "private": true,
+  "scripts": {
+    "build": "next build",
+    "dev": "next dev -p 3001",
+    "typeCheck": "tsc --noEmit",
+    "lint": "eslint . --ext .ts,.tsx",
+    "test": "vitest run",
+    "clean": "rimraf .next",
+    "start": "next start -p 3001",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "next": "^14.0.0",
+    "@ai-bos/types": "workspace:*",
+    "@ai-bos/logger": "workspace:*",
+    "@ai-bos/shared-infrastructure": "workspace:*",
+    "@ai-bos/ai-governor": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4",
+    "@types/node": "^24.1.0",
+    "eslint": "^9.32.0",
+    "eslint-config-next": "^14.0.0"
+  }
 }

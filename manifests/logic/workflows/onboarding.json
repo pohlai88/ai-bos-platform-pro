@@ -1,0 +1,55 @@
+{
+    "id": "user-onboarding",
+    "name": "User Onboarding Workflow",
+    "version": "1.0.0",
+    "description": "Workflow for new user onboarding process",
+    "triggers": [
+        {
+            "type": "user.created",
+            "conditions": {
+                "user.status": "pending"
+            }
+        }
+    ],
+    "steps": [
+        {
+            "id": "welcome-email",
+            "name": "Send Welcome Email",
+            "type": "email",
+            "config": {
+                "template": "welcome",
+                "subject": "Welcome to AI-BOS!",
+                "delay": "0s"
+            }
+        },
+        {
+            "id": "setup-profile",
+            "name": "Setup User Profile",
+            "type": "ui-redirect",
+            "config": {
+                "url": "/onboarding/profile",
+                "required": true
+            }
+        },
+        {
+            "id": "permissions-setup",
+            "name": "Setup Permissions",
+            "type": "permission-assignment",
+            "config": {
+                "defaultPermissions": [
+                    "read"
+                ],
+                "role": "user"
+            }
+        }
+    ],
+    "completion": {
+        "type": "all-steps",
+        "actions": [
+            {
+                "type": "user.status.update",
+                "value": "active"
+            }
+        ]
+    }
+}
