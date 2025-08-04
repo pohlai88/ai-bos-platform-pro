@@ -1,28 +1,39 @@
 {
-  "name": "@ai-bos/types",
+  "name": "@aibos/types",
   "version": "0.1.0-foundation",
-  "description": "Shared TypeScript types for AI-BOS",
+  "description": "Shared TypeScript types for AI-BOS platform",
+  "type": "module",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "typeCheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts,.tsx",
-    "test": "vitest run",
     "clean": "rimraf dist",
-    "type-check": "tsc --noEmit"
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "devDependencies": {
+    "@types/node": "^24.1.0",
+    "eslint": "^9.32.0",
+    "rimraf": "^6.0.1",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
   },
-  "files": [
-    "dist"
-  ],
   "keywords": [
     "ai-bos",
     "types",
     "typescript"
-  ]
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
 }

@@ -1,0 +1,71 @@
+{
+  "name": "@aibos/ai-governance",
+  "version": "1.0.0",
+  "description": "AI-Governed Database System with Consciousness and Zero Human Intervention",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix",
+    "clean": "rimraf dist",
+    "type-check": "tsc --noEmit",
+    "prebuild": "npm run clean"
+  },
+  "keywords": [
+    "ai-governed",
+    "database",
+    "consciousness",
+    "supabase",
+    "automation",
+    "zero-human-intervention",
+    "compliance",
+    "hipaa",
+    "pci-dss",
+    "sox",
+    "gdpr",
+    "iso27001"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT",
+  "dependencies": {
+    "@supabase/supabase-js": "^2.39.0",
+    "zod": "^4.0.14",
+    "uuid": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "@types/uuid": "^9.0.7",
+    "@typescript-eslint/eslint-plugin": "^8.38.0",
+    "@typescript-eslint/parser": "^8.38.0",
+    "eslint": "^9.32.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "peerDependencies": {
+    "@supabase/supabase-js": "^2.39.0"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aibos/ai-governance.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aibos/ai-governance/issues"
+  },
+  "homepage": "https://github.com/aibos/ai-governance#readme"
+}

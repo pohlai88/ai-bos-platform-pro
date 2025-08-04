@@ -1,31 +1,52 @@
 {
-  "name": "@ai-bos/admin-dashboard",
+  "name": "@aibos/admin-dashboard",
   "version": "0.1.0-foundation",
-  "description": "AI-BOS Admin Dashboard (Vite + React Admin)",
-  "private": true,
+  "description": "AI-BOS Platform Admin Dashboard",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
-    "build": "vite build",
-    "dev": "vite",
-    "typeCheck": "tsc --noEmit",
-    "lint": "eslint . --ext .ts,.tsx",
-    "test": "vitest run",
+    "build": "tsc",
+    "dev": "tsc --watch",
     "clean": "rimraf dist",
-    "preview": "vite preview",
-    "type-check": "tsc --noEmit"
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/aibos-hooks": "workspace:*",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
-    "vite": "^5.0.0",
-    "@ai-bos/types": "workspace:*",
-    "@ai-bos/aibos-hooks": "workspace:*"
+    "vite": "^5.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.8.3",
-    "vitest": "^3.2.4",
+    "@types/node": "^24.1.0",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
-    "@vitejs/plugin-react": "^4.0.0",
-    "eslint": "^9.32.0"
-  }
+    "eslint": "^9.32.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "ai-bos",
+    "admin",
+    "dashboard",
+    "react"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
 }

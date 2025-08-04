@@ -3,7 +3,7 @@ import ManifestRenderer, { ManifestComponent, ManifestContext } from './Manifest
 
 /**
  * Dashboard Layout Component
- * 
+ *
  * Provides flexible grid-based layouts using the ManifestRenderer system.
  * Supports responsive design, drag-and-drop (future), and dynamic layout updates.
  */
@@ -34,10 +34,12 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   onError,
   className = '',
   editable = false,
-  responsive = true
+  responsive = true,
 }) => {
   const [currentLayout, setCurrentLayout] = useState<ManifestComponent>(layout);
-  const [windowWidth, setWindowWidth] = useState<number>(typeof window !== 'undefined' ? window.innerWidth : 1200);
+  const [windowWidth, setWindowWidth] = useState<number>(
+    typeof window !== 'undefined' ? window.innerWidth : 1200
+  );
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
   // Responsive breakpoints
@@ -47,7 +49,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     { name: 'md', minWidth: 768, columns: 3, gap: 24 },
     { name: 'lg', minWidth: 1024, columns: 4, gap: 24 },
     { name: 'xl', minWidth: 1280, columns: 5, gap: 32 },
-    { name: '2xl', minWidth: 1536, columns: 6, gap: 32 }
+    { name: '2xl', minWidth: 1536, columns: 6, gap: 32 },
   ];
 
   // Get current breakpoint
@@ -65,27 +67,27 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     if (!responsive) return currentLayout;
 
     const updatedLayout = { ...currentLayout };
-    
+
     // Update grid columns based on breakpoint
     if (updatedLayout.type === 'grid') {
       updatedLayout.props = {
         ...updatedLayout.props,
         columns: breakpoint.columns,
-        gap: breakpoint.gap
+        gap: breakpoint.gap,
       };
     }
 
     // Recursively update child grids
     if (updatedLayout.children) {
-      updatedLayout.children = updatedLayout.children.map(child => {
+      updatedLayout.children = updatedLayout.children.map((child) => {
         if (child.type === 'grid') {
           return {
             ...child,
             props: {
               ...child.props,
               columns: Math.min(child.props?.columns || breakpoint.columns, breakpoint.columns),
-              gap: breakpoint.gap
-            }
+              gap: breakpoint.gap,
+            },
           };
         }
         return child;
@@ -113,7 +115,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
     const breakpoint = getCurrentBreakpoint();
     const updatedLayout = updateLayoutForBreakpoint(breakpoint);
-    
+
     if (JSON.stringify(updatedLayout) !== JSON.stringify(currentLayout)) {
       setCurrentLayout(updatedLayout);
       onLayoutChange?.(updatedLayout);
@@ -123,16 +125,18 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   // Handle component render events
   const handleComponentRender = (componentId: string, success: boolean) => {
     onComponentRender?.(componentId, success);
-    
+
     if (context.debug) {
-      console.log(`📊 Dashboard Layout: Component ${componentId} rendered ${success ? 'successfully' : 'with errors'}`);
+      console.log(
+        `📊 Dashboard Layout: Component ${componentId} rendered ${success ? 'successfully' : 'with errors'}`
+      );
     }
   };
 
   // Handle component errors
   const handleComponentError = (error: Error, componentId: string) => {
     onError?.(error, componentId);
-    
+
     if (context.debug) {
       console.error(`❌ Dashboard Layout: Error in component ${componentId}:`, error);
     }
@@ -148,7 +152,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
   // Render layout with responsive wrapper
   return (
-    <div 
+    <div
       className={`
         dashboard-layout
         ${editable ? 'dashboard-layout--editable' : ''}
@@ -160,23 +164,21 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     >
       {/* Layout Header (if editable) */}
       {editable && (
-        <div className="dashboard-layout__header mb-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          <div className="flex items-center justify-between">
-            <h3 className="text-lg font-semibold text-gray-900">
-              Dashboard Layout
-            </h3>
-            <div className="flex items-center space-x-2">
-              <span className="text-sm text-gray-600">
+        <div className='dashboard-layout__header mb-4 p-4 bg-gray-50 border border-gray-200 rounded-lg'>
+          <div className='flex items-center justify-between'>
+            <h3 className='text-lg font-semibold text-gray-900'>Dashboard Layout</h3>
+            <div className='flex items-center space-x-2'>
+              <span className='text-sm text-gray-600'>
                 Breakpoint: {getCurrentBreakpoint().name}
               </span>
-              <span className="text-sm text-gray-600">
+              <span className='text-sm text-gray-600'>
                 Columns: {getCurrentBreakpoint().columns}
               </span>
             </div>
           </div>
-          
+
           {context.debug && (
-            <div className="mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800">
+            <div className='mt-2 p-2 bg-blue-50 border border-blue-200 rounded text-xs text-blue-800'>
               <strong>Debug Mode:</strong> Layout updates and component rendering are being logged
             </div>
           )}
@@ -184,18 +186,20 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       )}
 
       {/* Main Layout Content */}
-      <div className={`
+      <div
+        className={`
         dashboard-layout__content
         ${responsive ? getResponsiveClasses() : ''}
         ${isDragging ? 'dashboard-layout__content--dragging' : ''}
-      `}>
+      `}
+      >
         <ManifestRenderer
           manifest={currentLayout}
           context={context}
           onComponentRender={handleComponentRender}
           onError={handleComponentError}
           fallbackComponent={
-            <div className="p-8 text-center text-gray-500 border-2 border-dashed border-gray-300 rounded-lg">
+            <div className='p-8 text-center text-gray-500 border-2 border-dashed border-gray-300 rounded-lg'>
               <p>No layout content available</p>
             </div>
           }
@@ -204,21 +208,17 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
       {/* Layout Footer (if editable) */}
       {editable && (
-        <div className="dashboard-layout__footer mt-4 p-4 bg-gray-50 border border-gray-200 rounded-lg">
-          <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>
-              Components: {currentLayout.children?.length || 0}
-            </span>
-            <span>
-              Last updated: {new Date().toLocaleTimeString()}
-            </span>
+        <div className='dashboard-layout__footer mt-4 p-4 bg-gray-50 border border-gray-200 rounded-lg'>
+          <div className='flex items-center justify-between text-sm text-gray-600'>
+            <span>Components: {currentLayout.children?.length || 0}</span>
+            <span>Last updated: {new Date().toLocaleTimeString()}</span>
           </div>
         </div>
       )}
 
       {/* Responsive Indicator (debug mode) */}
       {context.debug && responsive && (
-        <div className="fixed bottom-4 right-4 p-2 bg-black bg-opacity-75 text-white text-xs rounded">
+        <div className='fixed bottom-4 right-4 p-2 bg-black bg-opacity-75 text-white text-xs rounded'>
           <div>Breakpoint: {getCurrentBreakpoint().name}</div>
           <div>Width: {windowWidth}px</div>
           <div>Columns: {getCurrentBreakpoint().columns}</div>
@@ -228,4 +228,4 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
   );
 };
 
-export default DashboardLayout; 
+export default DashboardLayout;

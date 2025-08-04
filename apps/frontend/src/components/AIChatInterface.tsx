@@ -17,10 +17,10 @@ interface AIChatInterfaceProps {
   className?: string;
 }
 
-export function AIChatInterface({ 
-  models = ['llama2', 'codellama', 'mistral'], 
+export function AIChatInterface({
+  models = ['llama2', 'codellama', 'mistral'],
   onSend,
-  className = '' 
+  className = '',
 }: AIChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputText, setInputText] = useState('');
@@ -43,10 +43,10 @@ export function AIChatInterface({
       id: `user_${Date.now()}`,
       text: inputText,
       isUser: true,
-      timestamp: new Date()
+      timestamp: new Date(),
     };
 
-    setMessages(prev => [...prev, userMessage]);
+    setMessages((prev) => [...prev, userMessage]);
     setInputText('');
     setIsLoading(true);
 
@@ -55,14 +55,14 @@ export function AIChatInterface({
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('authToken') || 'demo-token'}`
+          Authorization: `Bearer ${localStorage.getItem('authToken') || 'demo-token'}`,
         },
         body: JSON.stringify({
           query: inputText,
           model: selectedModel,
           maxLength: 1000,
-          contentFiltering: true
-        })
+          contentFiltering: true,
+        }),
       });
 
       if (!response.ok) {
@@ -70,7 +70,7 @@ export function AIChatInterface({
       }
 
       const data = await response.json();
-      
+
       const aiMessage: Message = {
         id: `ai_${Date.now()}`,
         text: data.data.response,
@@ -79,11 +79,11 @@ export function AIChatInterface({
         model: data.data.model,
         confidence: data.data.confidence,
         processingTime: data.data.processingTime,
-        cost: data.data.cost?.totalCost
+        cost: data.data.cost?.totalCost,
       };
 
-      setMessages(prev => [...prev, aiMessage]);
-      
+      setMessages((prev) => [...prev, aiMessage]);
+
       if (onSend) {
         onSend(inputText, selectedModel);
       }
@@ -93,9 +93,9 @@ export function AIChatInterface({
         id: `error_${Date.now()}`,
         text: `Error: ${error instanceof Error ? error.message : 'Failed to get response'}`,
         isUser: false,
-        timestamp: new Date()
+        timestamp: new Date(),
       };
-      setMessages(prev => [...prev, errorMessage]);
+      setMessages((prev) => [...prev, errorMessage]);
     } finally {
       setIsLoading(false);
     }
@@ -111,16 +111,14 @@ export function AIChatInterface({
   return (
     <div className={`ai-chat-interface ${className}`}>
       {/* Model Selection */}
-      <div className="model-selector mb-4 p-3 bg-gray-50 rounded-lg">
-        <label className="block text-sm font-medium text-gray-700 mb-2">
-          AI Model:
-        </label>
+      <div className='model-selector mb-4 p-3 bg-gray-50 rounded-lg'>
+        <label className='block text-sm font-medium text-gray-700 mb-2'>AI Model:</label>
         <select
           value={selectedModel}
           onChange={(e) => setSelectedModel(e.target.value)}
-          className="w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+          className='w-full p-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-blue-500'
         >
-          {models.map(model => (
+          {models.map((model) => (
             <option key={model} value={model}>
               {model.charAt(0).toUpperCase() + model.slice(1)}
             </option>
@@ -129,42 +127,41 @@ export function AIChatInterface({
       </div>
 
       {/* Messages */}
-      <div className="messages-container h-96 overflow-y-auto border border-gray-200 rounded-lg p-4 mb-4 bg-white">
+      <div className='messages-container h-96 overflow-y-auto border border-gray-200 rounded-lg p-4 mb-4 bg-white'>
         {messages.length === 0 ? (
-          <div className="text-center text-gray-500 mt-8">
+          <div className='text-center text-gray-500 mt-8'>
             <p>Start a conversation with AI!</p>
-            <p className="text-sm mt-2">Try asking: "What is artificial intelligence?"</p>
+            <p className='text-sm mt-2'>Try asking: "What is artificial intelligence?"</p>
           </div>
         ) : (
-          messages.map(message => (
+          messages.map((message) => (
             <div
               key={message.id}
               className={`message mb-4 ${message.isUser ? 'text-right' : 'text-left'}`}
             >
               <div
                 className={`inline-block max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                  message.isUser
-                    ? 'bg-blue-500 text-white'
-                    : 'bg-gray-100 text-gray-800'
+                  message.isUser ? 'bg-blue-500 text-white' : 'bg-gray-100 text-gray-800'
                 }`}
               >
-                <p className="text-sm">{message.text}</p>
+                <p className='text-sm'>{message.text}</p>
                 {!message.isUser && message.model && (
-                  <div className="text-xs mt-2 opacity-75">
-                    <span className="font-medium">Model:</span> {message.model}
+                  <div className='text-xs mt-2 opacity-75'>
+                    <span className='font-medium'>Model:</span> {message.model}
                     {message.confidence && (
-                      <span className="ml-2">
-                        <span className="font-medium">Confidence:</span> {(message.confidence * 100).toFixed(1)}%
+                      <span className='ml-2'>
+                        <span className='font-medium'>Confidence:</span>{' '}
+                        {(message.confidence * 100).toFixed(1)}%
                       </span>
                     )}
                     {message.processingTime && (
-                      <span className="ml-2">
-                        <span className="font-medium">Time:</span> {message.processingTime}ms
+                      <span className='ml-2'>
+                        <span className='font-medium'>Time:</span> {message.processingTime}ms
                       </span>
                     )}
                     {message.cost !== undefined && (
-                      <span className="ml-2">
-                        <span className="font-medium">Cost:</span> ${message.cost.toFixed(6)}
+                      <span className='ml-2'>
+                        <span className='font-medium'>Cost:</span> ${message.cost.toFixed(6)}
                       </span>
                     )}
                   </div>
@@ -174,11 +171,11 @@ export function AIChatInterface({
           ))
         )}
         {isLoading && (
-          <div className="message text-left">
-            <div className="inline-block bg-gray-100 text-gray-800 px-4 py-2 rounded-lg">
-              <div className="flex items-center space-x-2">
-                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
-                <span className="text-sm">AI is thinking...</span>
+          <div className='message text-left'>
+            <div className='inline-block bg-gray-100 text-gray-800 px-4 py-2 rounded-lg'>
+              <div className='flex items-center space-x-2'>
+                <div className='animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500'></div>
+                <span className='text-sm'>AI is thinking...</span>
               </div>
             </div>
           </div>
@@ -187,32 +184,34 @@ export function AIChatInterface({
       </div>
 
       {/* Input */}
-      <div className="input-container flex space-x-2">
+      <div className='input-container flex space-x-2'>
         <textarea
           value={inputText}
           onChange={(e) => setInputText(e.target.value)}
           onKeyPress={handleKeyPress}
-          placeholder="Type your message here..."
-          className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none"
+          placeholder='Type your message here...'
+          className='flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 resize-none'
           rows={3}
           disabled={isLoading}
         />
         <button
           onClick={handleSend}
           disabled={!inputText.trim() || isLoading}
-          className="px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors"
+          className='px-6 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 disabled:bg-gray-300 disabled:cursor-not-allowed transition-colors'
         >
           {isLoading ? 'Sending...' : 'Send'}
         </button>
       </div>
 
       {/* Status */}
-      <div className="status mt-4 text-sm text-gray-600">
-        <p>Using {selectedModel} model • {messages.length} messages</p>
-        {messages.some(m => m.cost !== undefined) && (
+      <div className='status mt-4 text-sm text-gray-600'>
+        <p>
+          Using {selectedModel} model • {messages.length} messages
+        </p>
+        {messages.some((m) => m.cost !== undefined) && (
           <p>Total cost: ${messages.reduce((sum, m) => sum + (m.cost || 0), 0).toFixed(6)}</p>
         )}
       </div>
     </div>
   );
-} 
+}

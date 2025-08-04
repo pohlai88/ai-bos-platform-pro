@@ -32,28 +32,18 @@ export class HealthMonitor {
           check.check(),
           new Promise<HealthStatus>((_, reject) =>
             setTimeout(() => reject(new Error('Health check timeout')), check.timeout)
-          )
+          ),
         ]);
 
-        this.telemetry.trackHealthCheck(
-          status.service,
-          status.status,
-          status.details
-        );
+        this.telemetry.trackHealthCheck(status.service, status.status, status.details);
 
         if (status.responseTime) {
-          this.telemetry.measurePerformance(
-            `${check.name}_response_time`,
-            status.responseTime
-          );
+          this.telemetry.measurePerformance(`${check.name}_response_time`, status.responseTime);
         }
-
       } catch (error) {
-        this.telemetry.trackHealthCheck(
-          check.name,
-          'unhealthy',
-          { error: error instanceof Error ? error.message : 'Unknown error' }
-        );
+        this.telemetry.trackHealthCheck(check.name, 'unhealthy', {
+          error: error instanceof Error ? error.message : 'Unknown error',
+        });
         this.telemetry.trackError(
           error instanceof Error ? error : new Error('Health check failed'),
           { checkName: check.name }
@@ -76,7 +66,7 @@ export class HealthMonitor {
           service: check.name,
           status: 'unhealthy',
           timestamp: new Date(),
-          details: { error: error instanceof Error ? error.message : 'Unknown error' }
+          details: { error: error instanceof Error ? error.message : 'Unknown error' },
         });
       }
     }
@@ -97,14 +87,14 @@ export class HealthMonitor {
     return {
       name: 'database',
       interval: 30000, // 30 seconds
-      timeout: 5000,   // 5 seconds
+      timeout: 5000, // 5 seconds
       check: async (): Promise<HealthStatus> => {
         const startTime = Date.now();
 
         try {
           // This would be a real database connection test
           // For now, simulate a healthy database
-          await new Promise(resolve => setTimeout(resolve, 100));
+          await new Promise((resolve) => setTimeout(resolve, 100));
 
           const responseTime = Date.now() - startTime;
 
@@ -115,18 +105,18 @@ export class HealthMonitor {
             responseTime,
             details: {
               connectionString: connectionString.replace(/\/\/.*@/, '//***:***@'), // Hide credentials
-              responseTime
-            }
+              responseTime,
+            },
           };
         } catch (error) {
           return {
             service: 'database',
             status: 'unhealthy',
             timestamp: new Date(),
-            details: { error: error instanceof Error ? error.message : 'Unknown error' }
+            details: { error: error instanceof Error ? error.message : 'Unknown error' },
           };
         }
-      }
+      },
     };
   }
 
@@ -134,14 +124,14 @@ export class HealthMonitor {
     return {
       name: 'api_connectivity',
       interval: 60000, // 1 minute
-      timeout: 10000,  // 10 seconds
+      timeout: 10000, // 10 seconds
       check: async (): Promise<HealthStatus> => {
         const startTime = Date.now();
 
         try {
           const response = await fetch(endpoint, {
             method: 'GET',
-            signal: AbortSignal.timeout(10000)
+            signal: AbortSignal.timeout(10000),
           });
 
           const responseTime = Date.now() - startTime;
@@ -155,8 +145,8 @@ export class HealthMonitor {
             details: {
               endpoint,
               statusCode: response.status,
-              responseTime
-            }
+              responseTime,
+            },
           };
         } catch (error) {
           return {
@@ -165,11 +155,11 @@ export class HealthMonitor {
             timestamp: new Date(),
             details: {
               endpoint,
-              error: error instanceof Error ? error.message : 'Unknown error'
-            }
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
           };
         }
-      }
+      },
     };
   }
 
@@ -177,14 +167,14 @@ export class HealthMonitor {
     return {
       name: 'ollama_service',
       interval: 30000, // 30 seconds
-      timeout: 5000,   // 5 seconds
+      timeout: 5000, // 5 seconds
       check: async (): Promise<HealthStatus> => {
         const startTime = Date.now();
 
         try {
           const response = await fetch('http://localhost:11434/api/tags', {
             method: 'GET',
-            signal: AbortSignal.timeout(5000)
+            signal: AbortSignal.timeout(5000),
           });
 
           const responseTime = Date.now() - startTime;
@@ -197,8 +187,8 @@ export class HealthMonitor {
               responseTime,
               details: {
                 statusCode: response.status,
-                responseTime
-              }
+                responseTime,
+              },
             };
           }
 
@@ -213,8 +203,8 @@ export class HealthMonitor {
             details: {
               modelCount,
               responseTime,
-              models: data.models?.map((m: any) => m.name) || []
-            }
+              models: data.models?.map((m: any) => m.name) || [],
+            },
           };
         } catch (error) {
           return {
@@ -222,11 +212,11 @@ export class HealthMonitor {
             status: 'unhealthy',
             timestamp: new Date(),
             details: {
-              error: error instanceof Error ? error.message : 'Unknown error'
-            }
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
           };
         }
-      }
+      },
     };
   }
 
@@ -234,7 +224,7 @@ export class HealthMonitor {
     return {
       name: 'memory_usage',
       interval: 60000, // 1 minute
-      timeout: 1000,   // 1 second
+      timeout: 1000, // 1 second
       check: async (): Promise<HealthStatus> => {
         const startTime = Date.now();
 
@@ -266,8 +256,8 @@ export class HealthMonitor {
               heapUsed: memUsage.heapUsed,
               heapTotal: memUsage.heapTotal,
               external: memUsage.external,
-              responseTime
-            }
+              responseTime,
+            },
           };
         } catch (error) {
           return {
@@ -275,11 +265,11 @@ export class HealthMonitor {
             status: 'unhealthy',
             timestamp: new Date(),
             details: {
-              error: error instanceof Error ? error.message : 'Unknown error'
-            }
+              error: error instanceof Error ? error.message : 'Unknown error',
+            },
           };
         }
-      }
+      },
     };
   }
 

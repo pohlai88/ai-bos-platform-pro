@@ -2,16 +2,9 @@
   "extends": "../../tsconfig.workspace.json",
   "compilerOptions": {
     "outDir": "./dist",
-    "strictNullChecks": true
+    "strictNullChecks": true,
+    "lib": ["dom", "dom.iterable", "ES6"]
   },
-  "include": [
-    "src/**/*",
-    ".next/types/**/*.ts"
-  ],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.test.ts",
-    "**/*.spec.ts"
-  ]
+  "include": ["src/**/*", ".next/types/**/*.ts"],
+  "exclude": ["node_modules", "dist", "**/*.test.ts", "**/*.spec.ts"]
 }

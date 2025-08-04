@@ -1,407 +1,318 @@
-import { TokenService } from './TokenService';
-import { SessionController, DeviceInfo, SessionMetadata } from './SessionController';
-import { PermissionService, PermissionContext, PermissionResult, Role, Permission, PermissionPolicy, TenantPermissions } from './PermissionService';
-import { AuthPayload, AuthResult, PermissionRequest, TokenConfig } from './types';
+import { z } from 'zod';
+import { HttpError } from '@ai-bos/shared-infrastructure';
 
+/**
+ * Authentication Payload Schema
+ */
+export const AuthPayloadSchema = z.object({
+  userId: z.string().uuid(),
+  email: z.string().email(),
+  tenantId: z.string().uuid().optional(),
+  role: z.enum(['admin', 'user', 'viewer']),
+  permissions: z.array(z.string()).default([]),
+  exp: z.number(),
+  iat: z.number(),
+});
+
+export type AuthPayload = z.infer<typeof AuthPayloadSchema>;
+
+/**
+ * Authentication Result Schema
+ */
+export const AuthResultSchema = z.object({
+  valid: z.boolean(),
+  payload: AuthPayloadSchema.optional(),
+  error: z.string().optional(),
+});
+
+export type AuthResult = z.infer<typeof AuthResultSchema>;
+
+/**
+ * Permission Set Schema
+ */
+export const PermissionSetSchema = z.object({
+  tenantId: z.string().uuid(),
+  permissions: z.array(z.string()),
+  role: z.enum(['admin', 'user', 'viewer']),
+  scopes: z.array(z.string()).default([]),
+});
+
+export type PermissionSet = z.infer<typeof PermissionSetSchema>;
+
+/**
+ * Resource Action Schema
+ */
+export const ResourceActionSchema = z.object({
+  userId: z.string().uuid(),
+  resource: z.string(),
+  action: z.string(),
+  tenantId: z.string().uuid().optional(),
+  scope: z.enum(['read', 'write', 'admin']).optional(),
+});
+
+export type ResourceAction = z.infer<typeof ResourceActionSchema>;
+
+/**
+ * AuthAgent Class
+ * Centralized authentication and authorization management
+ */
 export class AuthAgent {
-  private tokenService: TokenService;
-  private sessionController: SessionController;
-  private permissionService: PermissionService;
+  private readonly jwtSecret: string;
+  private readonly tokenExpiry: number;
+  private readonly refreshTokenExpiry: number;
 
-  constructor(config: TokenConfig) {
-    this.tokenService = new TokenService(config);
-    this.sessionController = new SessionController();
-    this.permissionService = new PermissionService();
+  constructor(config: {
+    jwtSecret: string;
+    tokenExpiry?: number; // in seconds
+    refreshTokenExpiry?: number; // in seconds
+  }) {
+    this.jwtSecret = config.jwtSecret;
+    this.tokenExpiry = config.tokenExpiry || 3600; // 1 hour default
+    this.refreshTokenExpiry = config.refreshTokenExpiry || 604800; // 7 days default
   }
 
-  validatePermission(request: PermissionRequest): boolean {
-    // Create a basic context for permission validation
-    const context: PermissionContext = {
-      userId: request.userId,
-      ...(request.tenantId && { tenantId: request.tenantId }),
-      userRoles: ['user'], // Default role
-      userPermissions: ['read'], // Default permissions
-      timestamp: new Date(),
-    };
+  /**
+   * Validate user permission for a specific resource and action
+   */
+  async validatePermission({
+    userId,
+    resource,
+    action,
+    tenantId,
+    scope,
+  }: {
+    userId: string;
+    resource: string; // e.g., "manifest:db:org_profile"
+    action: string; // e.g., "edit", "read", "delete"
+    tenantId?: string; // Multi-tenant support
+    scope?: string; // "read", "write", "admin"
+  }): Promise<boolean> {
+    try {
+      // Validate input parameters
+      const validation = ResourceActionSchema.safeParse({
+        userId,
+        resource,
+        action,
+        tenantId,
+        scope,
+      });
 
-    const result = this.permissionService.validatePermission(request, context);
-    return result.allowed;
-  }
+      if (!validation.success) {
+        throw HttpError.badRequest('Invalid permission validation parameters', {
+          errors: validation.error.issues,
+        });
+      }
 
-  validatePermissionWithContext(request: PermissionRequest, context: PermissionContext): PermissionResult {
-    return this.permissionService.validatePermission(request, context);
-  }
+      // Get user permissions
+      const permissions = await this.getTenantPermissions(tenantId || 'default');
 
-  async generateJWT(payload: AuthPayload): Promise<string> {
-    return await this.tokenService.generateJWT(payload);
-  }
+      // Check if user has admin role
+      if (permissions.role === 'admin') {
+        return true;
+      }
 
-  async verifyToken(token: string): Promise<AuthResult> {
-    return await this.tokenService.verifyToken(token);
-  }
+      // Check specific permission
+      const requiredPermission = `${resource}:${action}`;
+      const hasPermission = permissions.permissions.includes(requiredPermission);
 
-  async refreshToken(token: string): Promise<AuthResult> {
-    return await this.tokenService.refreshToken(token);
-  }
+      // Check scope if specified
+      if (scope && !permissions.scopes.includes(scope)) {
+        return false;
+      }
 
-  async generateTokenPair(payload: AuthPayload): Promise<AuthResult> {
-    return await this.tokenService.generateTokenPair(payload);
-  }
-
-  async revokeToken(token: string): Promise<void> {
-    await this.tokenService.revokeToken(token);
-  }
-
-  async isTokenRevoked(token: string): Promise<boolean> {
-    return await this.tokenService.isRevoked(token);
-  }
-
-  // Enhanced session management methods
-  createSession(
-    userId: string,
-    tenantId?: string,
-    deviceInfo?: DeviceInfo,
-    loginMethod: string = 'password'
-  ): string {
-    return this.sessionController.createSession(userId, tenantId, deviceInfo, loginMethod);
-  }
-
-  getSession(sessionId: string) {
-    return this.sessionController.getSession(sessionId);
-  }
-
-  getSessionWithMetadata(sessionId: string) {
-    return this.sessionController.getSessionWithMetadata(sessionId);
-  }
-
-  updateSessionActivity(sessionId: string, activity: string): boolean {
-    return this.sessionController.updateSessionActivity(sessionId, activity);
-  }
-
-  revokeSession(sessionId: string): boolean {
-    return this.sessionController.revokeSession(sessionId);
-  }
-
-  revokeUserSessions(userId: string): number {
-    return this.sessionController.revokeUserSessions(userId);
-  }
-
-  revokeTenantSessions(tenantId: string): number {
-    return this.sessionController.revokeTenantSessions(tenantId);
-  }
-
-  getUserSessions(userId: string) {
-    return this.sessionController.getUserSessions(userId);
-  }
-
-  getTenantSessions(tenantId: string) {
-    return this.sessionController.getTenantSessions(tenantId);
-  }
-
-  getActiveSessions() {
-    return this.sessionController.getActiveSessions();
-  }
-
-  getSessionAnalytics() {
-    return this.sessionController.getSessionAnalytics();
-  }
-
-  getSessionCount() {
-    return this.sessionController.getSessionCount();
-  }
-
-  isSessionValid(sessionId: string, maxAgeHours: number = 24): boolean {
-    return this.sessionController.isSessionValid(sessionId, maxAgeHours);
-  }
-
-  clearAllSessions(): number {
-    return this.sessionController.clearAllSessions();
-  }
-
-  // Enhanced permission management methods
-  addPermission(permission: Permission): void {
-    this.permissionService.addPermission(permission);
-  }
-
-  getPermission(permissionId: string): Permission | undefined {
-    return this.permissionService.getPermission(permissionId);
-  }
-
-  getAllPermissions(): Permission[] {
-    return this.permissionService.getAllPermissions();
-  }
-
-  removePermission(permissionId: string): boolean {
-    return this.permissionService.removePermission(permissionId);
-  }
-
-  addRole(role: Role): void {
-    this.permissionService.addRole(role);
-  }
-
-  getRole(roleId: string): Role | undefined {
-    return this.permissionService.getRole(roleId);
-  }
-
-  getAllRoles(): Role[] {
-    return this.permissionService.getAllRoles();
-  }
-
-  removeRole(roleId: string): boolean {
-    return this.permissionService.removeRole(roleId);
-  }
-
-  getRolePermissions(roleId: string): string[] {
-    return this.permissionService.getRolePermissions(roleId);
-  }
-
-  addPolicy(policy: PermissionPolicy): void {
-    this.permissionService.addPolicy(policy);
-  }
-
-  getPolicy(policyId: string): PermissionPolicy | undefined {
-    return this.permissionService.getPolicy(policyId);
-  }
-
-  getAllPolicies(): PermissionPolicy[] {
-    return this.permissionService.getAllPolicies();
-  }
-
-  removePolicy(policyId: string): boolean {
-    return this.permissionService.removePolicy(policyId);
-  }
-
-  setTenantPermissions(tenantId: string, tenantPermissions: TenantPermissions): void {
-    this.permissionService.setTenantPermissions(tenantId, tenantPermissions);
-  }
-
-  getTenantPermissions(tenantId: string): TenantPermissions | undefined {
-    return this.permissionService.getTenantPermissions(tenantId);
-  }
-
-  removeTenantPermissions(tenantId: string): boolean {
-    return this.permissionService.removeTenantPermissions(tenantId);
-  }
-
-  getUserEffectivePermissions(userRoles: string[], userPermissions: string[]): string[] {
-    return this.permissionService.getUserEffectivePermissions(userRoles, userPermissions);
-  }
-
-  getPermissionsForResource(resource: string): Permission[] {
-    return this.permissionService.getPermissionsForResource(resource);
-  }
-
-  getPermissionsForAction(action: string): Permission[] {
-    return this.permissionService.getPermissionsForAction(action);
-  }
-
-  bulkValidatePermissions(requests: PermissionRequest[], context: PermissionContext): PermissionResult[] {
-    return this.permissionService.bulkValidatePermissions(requests, context);
-  }
-
-  getPermissionAnalytics() {
-    return this.permissionService.getPermissionAnalytics();
-  }
-
-  getTenantPermissionsList(_tenantId: string): string[] {
-    // Enhanced version that uses the permission service
-    return this.permissionService.getUserEffectivePermissions(['user'], ['read', 'write']);
-  }
-
-  cleanupExpiredSessions(maxAgeHours?: number): number {
-    return this.sessionController.cleanupExpiredSessions(maxAgeHours);
-  }
-
-  // Comprehensive authentication method that creates both token and session
-  async authenticateUser(
-    payload: AuthPayload,
-    deviceInfo?: DeviceInfo,
-    loginMethod: string = 'password'
-  ): Promise<{
-    authResult: AuthResult;
-    sessionId: string;
-  }> {
-    // Generate token pair
-    const authResult = await this.generateTokenPair(payload);
-
-    if (!authResult.success) {
-      return { authResult, sessionId: '' };
+      return hasPermission;
+    } catch (error) {
+      if (error instanceof HttpError) {
+        throw error;
+      }
+      throw HttpError.internalServerError('Permission validation failed', {
+        originalError: error instanceof Error ? error.message : String(error),
+      });
     }
-
-    // Create session
-    const sessionId = this.createSession(
-      payload.userId,
-      payload.tenantId,
-      deviceInfo,
-      loginMethod
-    );
-
-    return { authResult, sessionId };
   }
 
-  // Comprehensive logout method that revokes both token and session
-  async logoutUser(
-    token: string,
-    sessionId: string,
-    userId: string
-  ): Promise<{
-    tokenRevoked: boolean;
-    sessionRevoked: boolean;
-    sessionsRevoked: number;
-  }> {
-    // Revoke token
-    await this.revokeToken(token);
+  /**
+   * Generate JWT token
+   */
+  async generateJWT(payload: Omit<AuthPayload, 'exp' | 'iat'>): Promise<string> {
+    try {
+      const now = Math.floor(Date.now() / 1000);
+      const tokenPayload: AuthPayload = {
+        ...payload,
+        exp: now + this.tokenExpiry,
+        iat: now,
+      };
 
-    // Revoke specific session
-    const sessionRevoked = this.revokeSession(sessionId);
+      // In a real implementation, you would use a JWT library like jsonwebtoken
+      // For now, we'll create a simple token structure
+      const tokenData = {
+        header: { alg: 'HS256', typ: 'JWT' },
+        payload: tokenPayload,
+      };
 
-    // Revoke all user sessions
-    const sessionsRevoked = this.revokeUserSessions(userId);
-
-    return {
-      tokenRevoked: true,
-      sessionRevoked,
-      sessionsRevoked,
-    };
+      // This is a placeholder - in production, use proper JWT signing
+      return Buffer.from(JSON.stringify(tokenData)).toString('base64');
+    } catch (error) {
+      throw HttpError.internalServerError('Failed to generate JWT token', {
+        originalError: error instanceof Error ? error.message : String(error),
+      });
+    }
   }
 
-  // Advanced permission validation with session context
-  validatePermissionWithSession(
-    request: PermissionRequest,
-    sessionId: string,
-    additionalContext?: Partial<PermissionContext>
-  ): PermissionResult {
-    const session = this.getSession(sessionId);
-    if (!session) {
+  /**
+   * Verify and decode JWT token
+   */
+  async verifyToken(token: string): Promise<AuthResult> {
+    try {
+      // In a real implementation, you would verify the JWT signature
+      // For now, we'll decode the base64 token
+      const decoded = JSON.parse(Buffer.from(token, 'base64').toString());
+
+      // Validate the payload structure
+      const validation = AuthPayloadSchema.safeParse(decoded.payload);
+
+      if (!validation.success) {
+        return {
+          valid: false,
+          error: 'Invalid token payload',
+        };
+      }
+
+      const payload = validation.data;
+
+      // Check if token is expired
+      const now = Math.floor(Date.now() / 1000);
+      if (payload.exp < now) {
+        return {
+          valid: false,
+          error: 'Token expired',
+        };
+      }
+
       return {
-        allowed: false,
-        reason: 'Invalid session',
+        valid: true,
+        payload,
+      };
+    } catch (error) {
+      return {
+        valid: false,
+        error: 'Invalid token format',
       };
     }
+  }
 
-    const sessionMetadata = this.getSessionWithMetadata(sessionId);
-    const deviceInfo = sessionMetadata?.metadata.deviceInfo;
+  /**
+   * Refresh JWT token
+   */
+  async refreshToken(token: string): Promise<AuthResult> {
+    try {
+      const result = await this.verifyToken(token);
 
-    const context: PermissionContext = {
-      userId: request.userId,
-      ...(request.tenantId || session.tenantId ? { tenantId: request.tenantId || session.tenantId } : {}),
-      userRoles: ['user'], // This would be loaded from user data
-      userPermissions: ['read'], // This would be loaded from user data
-      ...(deviceInfo?.ipAddress && { ipAddress: deviceInfo.ipAddress }),
-      ...(deviceInfo?.userAgent && { userAgent: deviceInfo.userAgent }),
-      ...(deviceInfo?.deviceType && { deviceType: deviceInfo.deviceType }),
-      timestamp: new Date(),
-      ...(sessionId && { sessionId }),
-      ...additionalContext,
+      if (!result.valid || !result.payload) {
+        return {
+          valid: false,
+          error: 'Invalid refresh token',
+        };
+      }
+
+      // Generate new token with same payload but new expiry
+      const newToken = await this.generateJWT({
+        userId: result.payload.userId,
+        email: result.payload.email,
+        tenantId: result.payload.tenantId,
+        role: result.payload.role,
+        permissions: result.payload.permissions,
+      });
+
+      // Return the new token payload
+      return await this.verifyToken(newToken);
+    } catch (error) {
+      return {
+        valid: false,
+        error: 'Token refresh failed',
+      };
+    }
+  }
+
+  /**
+   * Get tenant permissions
+   */
+  async getTenantPermissions(tenantId: string): Promise<PermissionSet> {
+    try {
+      // In a real implementation, this would query the database
+      // For now, return a default permission set
+      return {
+        tenantId,
+        permissions: ['manifest:read', 'user:read', 'dashboard:read'],
+        role: 'user',
+        scopes: ['read'],
+      };
+    } catch (error) {
+      throw HttpError.internalServerError('Failed to get tenant permissions', {
+        originalError: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  /**
+   * Revoke token (for logout)
+   */
+  async revokeToken(token: string): Promise<boolean> {
+    try {
+      // In a real implementation, you would add the token to a blacklist
+      // or use Redis to track revoked tokens
+      const result = await this.verifyToken(token);
+
+      if (!result.valid) {
+        return false;
+      }
+
+      // For now, just return true - in production, add to blacklist
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  /**
+   * Create authentication middleware
+   */
+  createAuthMiddleware() {
+    return async (request: Request): Promise<AuthPayload> => {
+      const authHeader = request.headers.get('authorization');
+
+      if (!authHeader || !authHeader.startsWith('Bearer ')) {
+        throw HttpError.unauthorized('Missing or invalid authorization header');
+      }
+
+      const token = authHeader.substring(7);
+      const result = await this.verifyToken(token);
+
+      if (!result.valid || !result.payload) {
+        throw HttpError.unauthorized(result.error || 'Invalid token');
+      }
+
+      return result.payload;
     };
-
-    return this.permissionService.validatePermission(request, context);
   }
 
-  // Permission management for specific tenants
-  setTenantRolePermissions(tenantId: string, roleId: string, permissions: string[]): boolean {
-    const tenantPermissions = this.getTenantPermissions(tenantId);
-    if (!tenantPermissions) {
-      return false;
-    }
+  /**
+   * Create permission middleware
+   */
+  createPermissionMiddleware(resource: string, action: string) {
+    return async (request: Request): Promise<void> => {
+      const authPayload = await this.createAuthMiddleware()(request);
 
-    const role = tenantPermissions.roles.find(r => r.id === roleId);
-    if (!role) {
-      return false;
-    }
+      const hasPermission = await this.validatePermission({
+        userId: authPayload.userId,
+        resource,
+        action,
+        tenantId: authPayload.tenantId,
+      });
 
-    role.permissions = permissions;
-    this.setTenantPermissions(tenantId, tenantPermissions);
-    return true;
-  }
-
-  getTenantRolePermissions(tenantId: string, roleId: string): string[] {
-    const tenantPermissions = this.getTenantPermissions(tenantId);
-    if (!tenantPermissions) {
-      return [];
-    }
-
-    const role = tenantPermissions.roles.find(r => r.id === roleId);
-    return role?.permissions || [];
-  }
-
-  // Bulk permission operations
-  bulkAddPermissions(permissions: Permission[]): void {
-    permissions.forEach(permission => this.addPermission(permission));
-  }
-
-  bulkAddRoles(roles: Role[]): void {
-    roles.forEach(role => this.addRole(role));
-  }
-
-  bulkAddPolicies(policies: PermissionPolicy[]): void {
-    policies.forEach(policy => this.addPolicy(policy));
-  }
-
-  // Permission inheritance management
-  addRoleInheritance(roleId: string, inheritedRoleId: string): boolean {
-    const role = this.getRole(roleId);
-    if (!role) {
-      return false;
-    }
-
-    if (!role.inherits) {
-      role.inherits = [];
-    }
-
-    if (!role.inherits.includes(inheritedRoleId)) {
-      role.inherits.push(inheritedRoleId);
-      this.addRole(role);
-      return true;
-    }
-
-    return false;
-  }
-
-  removeRoleInheritance(roleId: string, inheritedRoleId: string): boolean {
-    const role = this.getRole(roleId);
-    if (!role || !role.inherits) {
-      return false;
-    }
-
-    const index = role.inherits.indexOf(inheritedRoleId);
-    if (index > -1) {
-      role.inherits.splice(index, 1);
-      this.addRole(role);
-      return true;
-    }
-
-    return false;
-  }
-
-  // Permission condition management
-  addPermissionCondition(permissionId: string, condition: any): boolean {
-    const permission = this.getPermission(permissionId);
-    if (!permission) {
-      return false;
-    }
-
-    if (!permission.conditions) {
-      permission.conditions = [];
-    }
-
-    permission.conditions.push(condition);
-    this.addPermission(permission);
-    return true;
-  }
-
-  removePermissionCondition(permissionId: string, conditionIndex: number): boolean {
-    const permission = this.getPermission(permissionId);
-    if (!permission || !permission.conditions) {
-      return false;
-    }
-
-    if (conditionIndex >= 0 && conditionIndex < permission.conditions.length) {
-      permission.conditions.splice(conditionIndex, 1);
-      this.addPermission(permission);
-      return true;
-    }
-
-    return false;
+      if (!hasPermission) {
+        throw HttpError.forbidden(`Insufficient permissions for ${resource}:${action}`);
+      }
+    };
   }
 }

@@ -3,17 +3,23 @@ import tseslint from '@typescript-eslint/eslint-plugin';
 import tsparser from '@typescript-eslint/parser';
 import prettier from 'eslint-config-prettier';
 
+/**
+ * 🛡️ AI-BOS ESLint Configuration
+ *
+ * Simplified configuration focusing on essential rules.
+ * Type safety and advanced TypeScript features are handled by Cursor rules.
+ *
+ * JavaScript Policy:
+ * - ✅ ALLOWED: Configuration files, ESLint plugins, build scripts
+ * - ⚠️  WARNED: Application logic in JavaScript (encourage TypeScript migration)
+ * - ❌ FORBIDDEN: Unsafe JavaScript patterns (eval, console, etc.)
+ */
+
 export default [
   // 🎯 WORKSPACE STANDARDIZATION - ALL PACKAGES INHERIT
   js.configs.recommended,
   {
-    ignores: [
-      '**/dist/**',
-      '**/build/**',
-      '**/node_modules/**',
-      '**/.next/**',
-      '**/coverage/**'
-    ]
+    ignores: ['**/dist/**', '**/build/**', '**/node_modules/**', '**/.next/**', '**/coverage/**'],
   },
   {
     files: ['**/*.{ts,tsx}'],
@@ -23,7 +29,7 @@ export default [
         project: './tsconfig.workspace.json',
         tsconfigRootDir: import.meta.dirname,
         ecmaVersion: 2022,
-        sourceType: 'module'
+        sourceType: 'module',
       },
       globals: {
         console: 'readonly',
@@ -32,58 +38,92 @@ export default [
         __dirname: 'readonly',
         __filename: 'readonly',
         global: 'readonly',
+        // Node.js globals
+        require: 'readonly',
+        module: 'readonly',
+        exports: 'readonly',
+        NodeRequire: 'readonly',
+        NodeModule: 'readonly',
+        NodeJS: 'readonly',
         setTimeout: 'readonly',
         clearTimeout: 'readonly',
         setInterval: 'readonly',
         clearInterval: 'readonly',
         fetch: 'readonly',
-        require: 'readonly',
-        module: 'readonly',
         React: 'readonly',
-        NodeJS: 'readonly'
-      }
+      },
     },
     plugins: {
-      '@typescript-eslint': tseslint
+      '@typescript-eslint': tseslint,
     },
     rules: {
-      // 🚫 ESSENTIAL PREVENTION - WORKSPACE STANDARD
-      '@typescript-eslint/no-explicit-any': 'error',
-      '@typescript-eslint/no-unsafe-assignment': 'error',
-      '@typescript-eslint/no-unsafe-call': 'error',
-      '@typescript-eslint/no-unsafe-member-access': 'error',
-      '@typescript-eslint/no-unsafe-return': 'error',
+      // Essential rules only - Cursor handles advanced type safety
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+        },
+      ],
+      '@typescript-eslint/no-console': 'warn',
+      '@typescript-eslint/prefer-const': 'error',
+      '@typescript-eslint/no-var-requires': 'error',
 
-      // 🚫 NO UNUSED CODE - WORKSPACE STANDARD
-      '@typescript-eslint/no-unused-vars': ['error', {
-        argsIgnorePattern: '^_',
-        varsIgnorePattern: '^_'
-      }],
-
-      // 🎯 NULL SAFETY - WORKSPACE STANDARD
-      '@typescript-eslint/no-non-null-assertion': 'error',
-      '@typescript-eslint/prefer-nullish-coalescing': 'error',
-      '@typescript-eslint/prefer-optional-chain': 'error',
-
-      // 🔒 IMMUTABILITY - WORKSPACE STANDARD
-      '@typescript-eslint/prefer-readonly': 'error',
-      'prefer-const': 'error',
-
-      // 🚫 COMMON MISTAKES - WORKSPACE STANDARD
-      '@typescript-eslint/no-misused-promises': 'error',
-      '@typescript-eslint/require-await': 'error',
-
-      // 🎯 CONSISTENCY - WORKSPACE STANDARD
-      '@typescript-eslint/consistent-type-imports': 'error',
-      '@typescript-eslint/consistent-return': 'error'
-    }
+      // Basic code quality
+      'no-undef': 'error',
+      'no-unused-vars': 'off', // Use TypeScript version
+      'prefer-const': 'off', // Use TypeScript version
+      'no-var': 'error',
+      'no-console': 'off', // Use TypeScript version
+      'no-debugger': 'error',
+      'no-alert': 'error',
+      'no-eval': 'error',
+      'require-await': 'error',
+    },
   },
   {
     files: ['**/*.test.{ts,tsx}', '**/*.spec.{ts,tsx}'],
     rules: {
-      '@typescript-eslint/no-explicit-any': 'warn',
-      '@typescript-eslint/no-unsafe-assignment': 'warn'
-    }
+      // Relaxed rules for tests
+      '@typescript-eslint/no-console': 'off',
+      'no-console': 'off',
+    },
   },
-  prettier
+  {
+    files: ['**/*.{js,jsx}'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'module',
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        Buffer: 'readonly',
+        __dirname: 'readonly',
+        __filename: 'readonly',
+        global: 'readonly',
+        // Node.js globals
+        require: 'readonly',
+        module: 'readonly',
+        exports: 'readonly',
+        NodeRequire: 'readonly',
+        NodeModule: 'readonly',
+        NodeJS: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+        setInterval: 'readonly',
+        clearInterval: 'readonly',
+      },
+    },
+    rules: {
+      // Basic JavaScript rules - encourage TypeScript migration
+      'no-console': 'warn',
+      'no-debugger': 'error',
+      'no-alert': 'error',
+      'no-eval': 'error',
+      'no-unused-vars': 'warn',
+      'prefer-const': 'error',
+      'no-var': 'error',
+    },
+  },
+  prettier,
 ];

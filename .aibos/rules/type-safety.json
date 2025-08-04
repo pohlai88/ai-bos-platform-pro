@@ -1,0 +1,219 @@
+{
+  "ruleset": "AI-BOS TYPE SAFETY",
+  "version": "1.0.0",
+  "alwaysApply": true,
+  "description": "Comprehensive bulletproof type safety prevention system",
+  "enforcedCategories": [
+    {
+      "name": "NextRequest Import",
+      "level": "required",
+      "rules": [
+        "NEVER import NextRequest from middleware files",
+        "ALWAYS import NextRequest only from 'next/server'",
+        "ALWAYS use branded types: NextRequestFromServer, NextRequestFromAuth"
+      ]
+    },
+    {
+      "name": "TypeScript Anti-Patterns",
+      "level": "required",
+      "rules": [
+        "NEVER use any type – use unknown with narrowing",
+        "NEVER use as any – use proper type guards or schema validators",
+        "NEVER assign unknown without validation",
+        "ALWAYS use strict typing with branded types"
+      ]
+    },
+    {
+      "name": "Middleware Rules",
+      "level": "required",
+      "rules": [
+        "NEVER export NextRequest or types from middleware",
+        "ALWAYS use named exports, never default exports",
+        "ALWAYS use ImportRegistry for middleware composition"
+      ]
+    },
+    {
+      "name": "API Route Rules",
+      "level": "required",
+      "rules": [
+        "ALWAYS define explicit return types (no inference)",
+        "ALWAYS use branded request types",
+        "ALWAYS use structured error classes (e.g., HttpError)",
+        "ALWAYS validate request payloads with schema (e.g., Zod)"
+      ]
+    },
+    {
+      "name": "Error Handling",
+      "level": "required",
+      "rules": [
+        "ALWAYS use structured HttpError class for thrown errors",
+        "NEVER throw raw Error('...') objects",
+        "ALWAYS include proper HTTP status codes",
+        "NEVER skip error logging",
+        "ALWAYS handle Zod errors with proper HTTP status codes"
+      ]
+    },
+    {
+      "name": "Data Validation",
+      "level": "required",
+      "rules": [
+        "ALWAYS use schema validation (zod) when handling req.json()",
+        "NEVER directly assign await response.json() to typed variable",
+        "ALWAYS parse JSON using safe schema validation",
+        "NEVER trust raw request data without validation"
+      ]
+    },
+    {
+      "name": "Export Control",
+      "level": "required",
+      "rules": [
+        "NEVER export platform or framework types from your own modules",
+        "NEVER re-export NextRequest, NextResponse, or other framework types",
+        "ALWAYS export only your own branded types and functions"
+      ]
+    },
+    {
+      "name": "Environment Variables",
+      "level": "required",
+      "rules": [
+        "ALWAYS validate environment variables with schema validation (e.g., Zod)",
+        "NEVER use process.env directly without validation",
+        "ALWAYS use a centralized config module for env vars",
+        "NEVER access environment variables inline"
+      ]
+    },
+    {
+      "name": "Database Interactions",
+      "level": "required",
+      "rules": [
+        "ALWAYS use type-safe query builders (e.g., Drizzle, Kysely)",
+        "NEVER use raw SQL without parameterization",
+        "ALWAYS validate database inputs/outputs",
+        "NEVER trust database responses without validation"
+      ]
+    },
+    {
+      "name": "Client-Server Contracts",
+      "level": "required",
+      "rules": [
+        "ALWAYS share Zod schemas between frontend and backend",
+        "NEVER manually type API responses - infer from validation schemas",
+        "ALWAYS use satisfies operator for runtime-checked types",
+        "NEVER duplicate type definitions across client/server"
+      ]
+    },
+    {
+      "name": "Testing Patterns",
+      "level": "required",
+      "rules": [
+        "ALWAYS test type boundaries (invalid inputs)",
+        "NEVER use as in tests - generate proper test data",
+        "ALWAYS test error cases with expected types",
+        "NEVER skip type validation in tests",
+        "ALWAYS use schema.parse() or schema.safeParse() for test payloads",
+        "NEVER bypass parsing logic during test setup"
+      ]
+    },
+    {
+      "name": "Utility Types",
+      "level": "required",
+      "rules": [
+        "ALWAYS prefer satisfies over as for type assertions",
+        "NEVER use as without runtime validation",
+        "ALWAYS use branded types for IDs and critical values",
+        "NEVER cast types without proper validation"
+      ]
+    },
+    {
+      "name": "AI Reflection",
+      "level": "recommended",
+      "rules": [
+        "ALWAYS include explanation blocks for AI-generated suggestions",
+        "NEVER suggest as without justification",
+        "ALWAYS indicate schema boundary logic explicitly",
+        "ALWAYS explain why patterns are prevented or enforced"
+      ]
+    }
+  ],
+  "prohibitedPatterns": [
+    "import.*NextRequest.*from.*middleware",
+    "export.*NextRequest",
+    ":\\s*any\\b",
+    "as\\s+any\\b",
+    "export\\s+default\\s+function",
+    "throw\\s+new\\s+Error\\(",
+    "const\\s+\\w+\\s*=\\s*await\\s+req\\.json\\(\\)",
+    "process\\.env\\.",
+    "db\\.query\\(",
+    "SELECT.*FROM",
+    "type\\s+\\w+\\s*=\\s*\\{[^}]*\\}",
+    "\\}\\s+as\\s+\\w+",
+    "expect\\(.*as\\s+\\w+\\)",
+    "console\\.error\\("
+  ],
+  "requiredPatterns": [
+    "import.*NextRequest.*from.*['\"]next/server['\"]",
+    "NextRequestFromServer",
+    "unknown.*parse\\(",
+    "Schema\\.parse\\(",
+    "HttpError\\(",
+    "export\\s+(const|function|class)",
+    "SuccessResponse<.*>\\s*\\|\\s*ErrorResponse",
+    "validateRequest\\(",
+    "envSchema\\.parse\\(",
+    "db\\.[a-z]+\\.find",
+    "z\\.infer<",
+    "\\}\\s+satisfies\\s+\\w+",
+    "Schema\\.safeParse\\(",
+    "Logger\\.error\\("
+  ],
+  "filePatterns": {
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/api/**/*.ts",
+      "**/middleware/**/*.ts",
+      "**/lib/**/*.ts",
+      "**/schemas/**/*.ts",
+      "**/shared/**/*.ts"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**",
+      "**/*.test.ts",
+      "**/*.spec.ts",
+      "**/types/**/*.ts"
+    ]
+  },
+  "validation": {
+    "strict": true,
+    "autoFix": false,
+    "failOnError": true,
+    "reportFormat": "json",
+    "enforcementLevels": {
+      "required": "Must pass in CI",
+      "recommended": "Should be followed",
+      "suggested": "Enhances clarity but not enforced"
+    }
+  },
+  "aiBehavior": {
+    "enforceRules": true,
+    "preventGeneration": true,
+    "explainViolations": true,
+    "suggestFixes": true,
+    "reflectionRequired": true
+  },
+  "tooling": {
+    "eslintPlugin": "eslint-plugin-aibos",
+    "validationSchema": ".aibos/validation/type-safety.json",
+    "cursorRules": ".cursor/rules/prevention.mdc",
+    "tsConfig": "tsconfig.strict.json"
+  },
+  "metadata": {
+    "created": "2024-12-19",
+    "lastUpdated": "2024-12-19",
+    "version": "5.0.0",
+    "status": "COMPREHENSIVE_BULLETPROOF_IMPLEMENTED"
+  }
+}

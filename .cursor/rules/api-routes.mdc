@@ -1,0 +1,499 @@
+---
+alwaysApply: false
+---
+# 🌐 API ROUTES PREVENTION RULES
+
+## **CRITICAL: API Route Anti-Patterns to Prevent**
+
+### **1. Request Type Safety**
+
+- **NEVER** use raw `NextRequest` - always use branded types
+- **ALWAYS** use `NextRequestFromServer` for incoming requests
+- **NEVER** skip request validation - use Zod schemas
+- **ALWAYS** implement proper error handling
+
+### **2. Response Type Safety**
+
+- **NEVER** return raw `NextResponse` - use branded response types
+- **ALWAYS** use `SuccessResponse<T>` for successful responses
+- **ALWAYS** use `ErrorResponse` for error responses
+- **NEVER** return `Promise<any>` or `Promise<NextResponse>`
+- **ALWAYS** return `Promise<SuccessResponse<T> | ErrorResponse>`
+
+### **3. Input Validation Enforcement**
+
+- **ALWAYS** validate request body with Zod schemas
+- **NEVER** trust raw request data
+- **ALWAYS** use `validateRequest()` helper for JSON validation
+- **NEVER** access `req.json()` directly without validation
+
+### **4. Logging Strategy**
+
+- **ALWAYS** use contextual logging with route namespace
+- **NEVER** log without proper context
+- **ALWAYS** use `Logger.error('route::error', error)` pattern
+- **NEVER** console.log in production routes
+
+### **5. Header Access Control**
+
+- **NEVER** access headers inline with `req.headers.get()`
+- **ALWAYS** use header access helpers
+- **NEVER** forget null checks for headers
+- **ALWAYS** wrap header logic in helper functions
+
+### **6. HTTP Status Code Enforcement**
+
+- **ALWAYS** use explicit HTTP status codes
+- **NEVER** rely on default status codes
+- **ALWAYS** use `toNextResponse()` helper for conversion
+- **NEVER** return raw JSON without status codes
+
+### **7. Response Status Enum Enforcement**
+
+- **ALWAYS** use typed status values: `'success' | 'error'`
+- **NEVER** use string literals for status
+- **ALWAYS** use `ResponseStatus` enum
+- **NEVER** allow typos in status values
+
+### **8. Middleware Composition**
+
+- **ALWAYS** use ImportRegistry for middleware
+- **NEVER** compose middleware manually
+- **ALWAYS** use branded types for middleware
+- **NEVER** skip middleware validation
+
+### **9. Test Prevention Rules**
+
+- **NEVER** mock API routes directly in unit tests
+- **ALWAYS** test via `fetch` from `/api/xxx` in E2E tests
+- **NEVER** bypass real route contracts in tests
+- **ALWAYS** use integration tests for API validation
+
+## **CORRECT PATTERNS**
+
+### **Complete API Route Example**
+
+```typescript
+// ✅ CORRECT - Bulletproof API route
+import { NextRequest } from 'next/server';
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+import { SuccessResponse, ErrorResponse, ResponseStatus } from '../types/prevention/branded-types';
+import { validateRequest } from '../lib/validation';
+import { Logger } from '../lib/logger';
+import { getAuthorizationHeader } from '../lib/headers';
+import { toNextResponse } from '../lib/response';
+import { UserSchema } from '../schemas/user';
+
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    // ✅ Validate request body
+    const body = await validateRequest(req, UserSchema);
+
+    // ✅ Safe header access
+    const token = getAuthorizationHeader(req);
+    if (!token) {
+      Logger.error('api/users/POST', new Error('Missing authorization'));
+      return { status: 'error' as ResponseStatus, error: 'Unauthorized' };
+    }
+
+    // ✅ Process request
+    const user = await createUser(body);
+
+    // ✅ Success response
+    return {
+      status: 'success' as ResponseStatus,
+      data: user,
+    };
+  } catch (error) {
+    // ✅ Contextual error logging
+    Logger.error('api/users/POST', error);
+
+    // ✅ Error response
+    return {
+      status: 'error' as ResponseStatus,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+// ✅ Convert to NextResponse with proper HTTP status
+export async function POST(req: NextRequestFromServer): Promise<NextResponse> {
+  const result = await handlePost(req);
+  return toNextResponse(result);
+}
+```
+
+### **Input Validation Helper**
+
+```typescript
+// ✅ CORRECT - Zod validation helper
+import { ZodSchema } from 'zod';
+
+export async function validateRequest<T>(
+  req: NextRequestFromServer,
+  schema: ZodSchema<T>
+): Promise<T> {
+  const json = await req.json();
+  return schema.parse(json); // throws if invalid
+}
+```
+
+### **Header Access Helper**
+
+```typescript
+// ✅ CORRECT - Safe header access
+export function getAuthorizationHeader(req: NextRequestFromServer): string | null {
+  const auth = req.headers.get('authorization');
+  return auth?.startsWith('Bearer ') ? auth.substring(7) : null;
+}
+
+export function getContentType(req: NextRequestFromServer): string | null {
+  return req.headers.get('content-type');
+}
+```
+
+### **Response Conversion Helper**
+
+```typescript
+// ✅ CORRECT - HTTP status code enforcement
+export function toNextResponse<T>(res: SuccessResponse<T> | ErrorResponse): NextResponse {
+  const status = res.status === 'success' ? 200 : 400;
+  return NextResponse.json(res, { status });
+}
+```
+
+### **Logging Helper**
+
+```typescript
+// ✅ CORRECT - Contextual logging
+export class Logger {
+  static error(route: string, error: unknown): void {
+    console.error(`[${route}]`, error);
+  }
+
+  static info(route: string, message: string): void {
+    console.log(`[${route}]`, message);
+  }
+}
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating API routes:**
+
+1. **ALWAYS** use branded request types
+2. **ALWAYS** implement Zod validation
+3. **ALWAYS** use contextual logging
+4. **ALWAYS** use header access helpers
+5. **ALWAYS** return typed responses
+6. **ALWAYS** use HTTP status codes
+7. **ALWAYS** use response conversion helpers
+
+### **When reviewing API routes:**
+
+1. **REJECT** raw NextRequest usage
+2. **REJECT** missing input validation
+3. **REJECT** inline header access
+4. **REJECT** untyped responses
+5. **REJECT** missing error logging
+6. **REJECT** raw NextResponse returns
+7. **REJECT** string literal status values
+
+## **ERROR PREVENTION**
+
+### **Stop and Fix These Patterns:**
+
+- ❌ `const data = await req.json()`
+- ❌ `req.headers.get('authorization')`
+- ❌ `return NextResponse.json(data)`
+- ❌ `console.log(error)`
+- ❌ `return { status: 'sucsess' }`
+- ❌ `export async function GET(): Promise<any>`
+- ❌ `jest.mock('../api/users')`
+
+### **Replace With:**
+
+- ✅ `const data = await validateRequest(req, Schema)`
+- ✅ `const token = getAuthorizationHeader(req)`
+- ✅ `return toNextResponse(result)`
+- ✅ `Logger.error('route::error', error)`
+- ✅ `return { status: 'success' as ResponseStatus }`
+- ✅ `export async function GET(): Promise<SuccessResponse<T> | ErrorResponse>`
+- ✅ `fetch('/api/users')` in integration tests
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** generate API routes without input validation
+2. **ALWAYS** include contextual logging in error handling
+3. **NEVER** use raw header access
+4. **ALWAYS** use typed response patterns
+5. **NEVER** return untyped responses
+6. **ALWAYS** include HTTP status codes
+7. **NEVER** suggest direct API mocking in tests
+
+## **VALIDATION CHECKLIST**
+
+Before generating any API route, verify:
+
+- [ ] Branded request type used
+- [ ] Zod schema validation implemented
+- [ ] Contextual logging included
+- [ ] Header access helpers used
+- [ ] Typed response patterns
+- [ ] HTTP status codes specified
+- [ ] Response conversion helpers used
+- [ ] No raw NextRequest/NextResponse
+- [ ] No inline header access
+- [ ] No string literal status values
+
+This rule ensures **bulletproof API routes with comprehensive type safety and security**.
+# 🌐 API ROUTES PREVENTION RULES
+
+## **CRITICAL: API Route Anti-Patterns to Prevent**
+
+### **1. Request Type Safety**
+
+- **NEVER** use raw `NextRequest` - always use branded types
+- **ALWAYS** use `NextRequestFromServer` for incoming requests
+- **NEVER** skip request validation - use Zod schemas
+- **ALWAYS** implement proper error handling
+
+### **2. Response Type Safety**
+
+- **NEVER** return raw `NextResponse` - use branded response types
+- **ALWAYS** use `SuccessResponse<T>` for successful responses
+- **ALWAYS** use `ErrorResponse` for error responses
+- **NEVER** return `Promise<any>` or `Promise<NextResponse>`
+- **ALWAYS** return `Promise<SuccessResponse<T> | ErrorResponse>`
+
+### **3. Input Validation Enforcement**
+
+- **ALWAYS** validate request body with Zod schemas
+- **NEVER** trust raw request data
+- **ALWAYS** use `validateRequest()` helper for JSON validation
+- **NEVER** access `req.json()` directly without validation
+
+### **4. Logging Strategy**
+
+- **ALWAYS** use contextual logging with route namespace
+- **NEVER** log without proper context
+- **ALWAYS** use `Logger.error('route::error', error)` pattern
+- **NEVER** console.log in production routes
+
+### **5. Header Access Control**
+
+- **NEVER** access headers inline with `req.headers.get()`
+- **ALWAYS** use header access helpers
+- **NEVER** forget null checks for headers
+- **ALWAYS** wrap header logic in helper functions
+
+### **6. HTTP Status Code Enforcement**
+
+- **ALWAYS** use explicit HTTP status codes
+- **NEVER** rely on default status codes
+- **ALWAYS** use `toNextResponse()` helper for conversion
+- **NEVER** return raw JSON without status codes
+
+### **7. Response Status Enum Enforcement**
+
+- **ALWAYS** use typed status values: `'success' | 'error'`
+- **NEVER** use string literals for status
+- **ALWAYS** use `ResponseStatus` enum
+- **NEVER** allow typos in status values
+
+### **8. Middleware Composition**
+
+- **ALWAYS** use ImportRegistry for middleware
+- **NEVER** compose middleware manually
+- **ALWAYS** use branded types for middleware
+- **NEVER** skip middleware validation
+
+### **9. Test Prevention Rules**
+
+- **NEVER** mock API routes directly in unit tests
+- **ALWAYS** test via `fetch` from `/api/xxx` in E2E tests
+- **NEVER** bypass real route contracts in tests
+- **ALWAYS** use integration tests for API validation
+
+## **CORRECT PATTERNS**
+
+### **Complete API Route Example**
+
+```typescript
+// ✅ CORRECT - Bulletproof API route
+import { NextRequest } from 'next/server';
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+import { SuccessResponse, ErrorResponse, ResponseStatus } from '../types/prevention/branded-types';
+import { validateRequest } from '../lib/validation';
+import { Logger } from '../lib/logger';
+import { getAuthorizationHeader } from '../lib/headers';
+import { toNextResponse } from '../lib/response';
+import { UserSchema } from '../schemas/user';
+
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    // ✅ Validate request body
+    const body = await validateRequest(req, UserSchema);
+
+    // ✅ Safe header access
+    const token = getAuthorizationHeader(req);
+    if (!token) {
+      Logger.error('api/users/POST', new Error('Missing authorization'));
+      return { status: 'error' as ResponseStatus, error: 'Unauthorized' };
+    }
+
+    // ✅ Process request
+    const user = await createUser(body);
+
+    // ✅ Success response
+    return {
+      status: 'success' as ResponseStatus,
+      data: user,
+    };
+  } catch (error) {
+    // ✅ Contextual error logging
+    Logger.error('api/users/POST', error);
+
+    // ✅ Error response
+    return {
+      status: 'error' as ResponseStatus,
+      error: error instanceof Error ? error.message : 'Unknown error',
+    };
+  }
+}
+
+// ✅ Convert to NextResponse with proper HTTP status
+export async function POST(req: NextRequestFromServer): Promise<NextResponse> {
+  const result = await handlePost(req);
+  return toNextResponse(result);
+}
+```
+
+### **Input Validation Helper**
+
+```typescript
+// ✅ CORRECT - Zod validation helper
+import { ZodSchema } from 'zod';
+
+export async function validateRequest<T>(
+  req: NextRequestFromServer,
+  schema: ZodSchema<T>
+): Promise<T> {
+  const json = await req.json();
+  return schema.parse(json); // throws if invalid
+}
+```
+
+### **Header Access Helper**
+
+```typescript
+// ✅ CORRECT - Safe header access
+export function getAuthorizationHeader(req: NextRequestFromServer): string | null {
+  const auth = req.headers.get('authorization');
+  return auth?.startsWith('Bearer ') ? auth.substring(7) : null;
+}
+
+export function getContentType(req: NextRequestFromServer): string | null {
+  return req.headers.get('content-type');
+}
+```
+
+### **Response Conversion Helper**
+
+```typescript
+// ✅ CORRECT - HTTP status code enforcement
+export function toNextResponse<T>(res: SuccessResponse<T> | ErrorResponse): NextResponse {
+  const status = res.status === 'success' ? 200 : 400;
+  return NextResponse.json(res, { status });
+}
+```
+
+### **Logging Helper**
+
+```typescript
+// ✅ CORRECT - Contextual logging
+export class Logger {
+  static error(route: string, error: unknown): void {
+    console.error(`[${route}]`, error);
+  }
+
+  static info(route: string, message: string): void {
+    console.log(`[${route}]`, message);
+  }
+}
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating API routes:**
+
+1. **ALWAYS** use branded request types
+2. **ALWAYS** implement Zod validation
+3. **ALWAYS** use contextual logging
+4. **ALWAYS** use header access helpers
+5. **ALWAYS** return typed responses
+6. **ALWAYS** use HTTP status codes
+7. **ALWAYS** use response conversion helpers
+
+### **When reviewing API routes:**
+
+1. **REJECT** raw NextRequest usage
+2. **REJECT** missing input validation
+3. **REJECT** inline header access
+4. **REJECT** untyped responses
+5. **REJECT** missing error logging
+6. **REJECT** raw NextResponse returns
+7. **REJECT** string literal status values
+
+## **ERROR PREVENTION**
+
+### **Stop and Fix These Patterns:**
+
+- ❌ `const data = await req.json()`
+- ❌ `req.headers.get('authorization')`
+- ❌ `return NextResponse.json(data)`
+- ❌ `console.log(error)`
+- ❌ `return { status: 'sucsess' }`
+- ❌ `export async function GET(): Promise<any>`
+- ❌ `jest.mock('../api/users')`
+
+### **Replace With:**
+
+- ✅ `const data = await validateRequest(req, Schema)`
+- ✅ `const token = getAuthorizationHeader(req)`
+- ✅ `return toNextResponse(result)`
+- ✅ `Logger.error('route::error', error)`
+- ✅ `return { status: 'success' as ResponseStatus }`
+- ✅ `export async function GET(): Promise<SuccessResponse<T> | ErrorResponse>`
+- ✅ `fetch('/api/users')` in integration tests
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** generate API routes without input validation
+2. **ALWAYS** include contextual logging in error handling
+3. **NEVER** use raw header access
+4. **ALWAYS** use typed response patterns
+5. **NEVER** return untyped responses
+6. **ALWAYS** include HTTP status codes
+7. **NEVER** suggest direct API mocking in tests
+
+## **VALIDATION CHECKLIST**
+
+Before generating any API route, verify:
+
+- [ ] Branded request type used
+- [ ] Zod schema validation implemented
+- [ ] Contextual logging included
+- [ ] Header access helpers used
+- [ ] Typed response patterns
+- [ ] HTTP status codes specified
+- [ ] Response conversion helpers used
+- [ ] No raw NextRequest/NextResponse
+- [ ] No inline header access
+- [ ] No string literal status values
+
+This rule ensures **bulletproof API routes with comprehensive type safety and security**.

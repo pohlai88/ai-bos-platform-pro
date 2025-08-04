@@ -1,0 +1,13 @@
+{
+  "timestamp": "2025-08-04T11:01:50.932Z",
+  "analysis": {
+    "totalErrors": 0,
+    "filesWithErrors": 0,
+    "errorCodeFrequency": {},
+    "fileErrorFrequency": {},
+    "topErrorCodes": [],
+    "topFiles": [],
+    "errorsByCode": {}
+  },
+  "recommendations": []
+}

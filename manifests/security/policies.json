@@ -1,279 +1,228 @@
 {
-    "version": "1.0.0",
-    "name": "AI-BOS Security Policies",
-    "description": "Comprehensive security policies for data retention, access control, and compliance",
-    "lastUpdated": "2024-01-01T00:00:00Z",
-    "policies": {
-        "data-retention": {
-            "id": "SEC-RETENTION-001",
-            "name": "Data Retention Policy",
-            "description": "Defines data retention periods and archival rules",
-            "maxAge": "7y",
-            "autoArchive": true,
-            "archiveLocation": "cold-storage",
-            "retentionRules": {
-                "user-data": {
-                    "period": "3y",
-                    "description": "User account data and preferences",
-                    "autoDelete": true
-                },
-                "audit-logs": {
-                    "period": "10y",
-                    "description": "Security audit logs and compliance records",
-                    "autoDelete": false,
-                    "immutable": true
-                },
-                "system-logs": {
-                    "period": "1y",
-                    "description": "System operational logs",
-                    "autoDelete": true
-                },
-                "ai-interactions": {
-                    "period": "2y",
-                    "description": "AI model interactions and queries",
-                    "autoDelete": true,
-                    "anonymize": true
-                },
-                "telemetry-data": {
-                    "period": "6m",
-                    "description": "Performance and usage telemetry",
-                    "autoDelete": true,
-                    "aggregate": true
-                }
-            }
+  "version": "1.0.0",
+  "name": "AI-BOS Security Policies",
+  "description": "Comprehensive security policies for data retention, access control, and compliance",
+  "lastUpdated": "2024-01-01T00:00:00Z",
+  "policies": {
+    "data-retention": {
+      "id": "SEC-RETENTION-001",
+      "name": "Data Retention Policy",
+      "description": "Defines data retention periods and archival rules",
+      "maxAge": "7y",
+      "autoArchive": true,
+      "archiveLocation": "cold-storage",
+      "retentionRules": {
+        "user-data": {
+          "period": "3y",
+          "description": "User account data and preferences",
+          "autoDelete": true
         },
-        "access-control": {
-            "id": "SEC-RBAC-001",
-            "name": "Role-Based Access Control",
-            "description": "Defines access control policies and authentication requirements",
-            "source": "OWASP-2024-RBAC",
-            "rbac": true,
-            "mfa": "required",
-            "session-timeout": "8h",
-            "max-login-attempts": 5,
-            "lockout-duration": "30m",
-            "password-policy": {
-                "minLength": 12,
-                "requireUppercase": true,
-                "requireLowercase": true,
-                "requireNumbers": true,
-                "requireSpecialChars": true,
-                "maxAge": "90d"
-            },
-            "roles": {
-                "admin": {
-                    "permissions": [
-                        "*"
-                    ],
-                    "description": "Full system access"
-                },
-                "user": {
-                    "permissions": [
-                        "read:own",
-                        "write:own",
-                        "ai:query"
-                    ],
-                    "description": "Standard user access"
-                },
-                "ai-operator": {
-                    "permissions": [
-                        "ai:manage",
-                        "ai:monitor",
-                        "read:ai-logs"
-                    ],
-                    "description": "AI system operator"
-                },
-                "auditor": {
-                    "permissions": [
-                        "read:audit",
-                        "read:logs",
-                        "read:reports"
-                    ],
-                    "description": "Audit and compliance access"
-                }
-            }
+        "audit-logs": {
+          "period": "10y",
+          "description": "Security audit logs and compliance records",
+          "autoDelete": false,
+          "immutable": true
         },
-        "audit": {
-            "id": "SEC-AUDIT-001",
-            "name": "Audit and Logging Policy",
-            "description": "Defines audit logging requirements and retention",
-            "source": "ISO-27001-Audit",
-            "logging": "all",
-            "retention": "10y",
-            "encryption": true,
-            "immutable": true,
-            "events": {
-                "authentication": {
-                    "enabled": true,
-                    "level": "info",
-                    "fields": [
-                        "userId",
-                        "timestamp",
-                        "ip",
-                        "userAgent",
-                        "success"
-                    ]
-                },
-                "authorization": {
-                    "enabled": true,
-                    "level": "info",
-                    "fields": [
-                        "userId",
-                        "resource",
-                        "action",
-                        "granted",
-                        "reason"
-                    ]
-                },
-                "data-access": {
-                    "enabled": true,
-                    "level": "info",
-                    "fields": [
-                        "userId",
-                        "dataType",
-                        "operation",
-                        "recordCount"
-                    ]
-                },
-                "ai-interaction": {
-                    "enabled": true,
-                    "level": "info",
-                    "fields": [
-                        "userId",
-                        "model",
-                        "tokens",
-                        "cost",
-                        "responseTime"
-                    ]
-                },
-                "system-change": {
-                    "enabled": true,
-                    "level": "warn",
-                    "fields": [
-                        "adminId",
-                        "change",
-                        "before",
-                        "after",
-                        "timestamp"
-                    ]
-                }
-            }
+        "system-logs": {
+          "period": "1y",
+          "description": "System operational logs",
+          "autoDelete": true
         },
-        "encryption": {
-            "id": "SEC-ENC-001",
-            "name": "Encryption Policy",
-            "description": "Defines encryption standards and key management",
-            "source": "NIST-SP-800-53",
-            "atRest": "AES-256",
-            "inTransit": "TLS-1.3",
-            "keyRotation": "90d",
-            "algorithm": "RSA-4096",
-            "keyManagement": {
-                "keyStorage": "hardware-security-module",
-                "keyBackup": true,
-                "keyRecovery": true,
-                "keyEscrow": false
-            },
-            "dataClassification": {
-                "public": {
-                    "encryption": "none",
-                    "description": "Public information"
-                },
-                "internal": {
-                    "encryption": "at-rest",
-                    "description": "Internal business data"
-                },
-                "confidential": {
-                    "encryption": "at-rest-and-transit",
-                    "description": "Sensitive business data"
-                },
-                "restricted": {
-                    "encryption": "at-rest-and-transit",
-                    "keyRotation": "30d",
-                    "description": "Highly sensitive data"
-                }
-            }
+        "ai-interactions": {
+          "period": "2y",
+          "description": "AI model interactions and queries",
+          "autoDelete": true,
+          "anonymize": true
         },
-        "privacy": {
-            "id": "SEC-PRIVACY-001",
-            "name": "Privacy and Data Protection",
-            "description": "Defines privacy controls and data protection measures",
-            "source": "GDPR-Article-25",
-            "dataMinimization": true,
-            "purposeLimitation": true,
-            "consentManagement": true,
-            "rightToErasure": true,
-            "dataPortability": true,
-            "privacyByDesign": true,
-            "dataCategories": {
-                "personal": {
-                    "processing": "explicit-consent",
-                    "retention": "purpose-limited",
-                    "anonymization": "required"
-                },
-                "sensitive": {
-                    "processing": "explicit-consent",
-                    "retention": "minimum-necessary",
-                    "encryption": "required",
-                    "access": "role-based"
-                },
-                "ai-training": {
-                    "processing": "opt-in",
-                    "retention": "training-period",
-                    "anonymization": "required",
-                    "deletion": "on-request"
-                }
-            }
-        },
-        "compliance": {
-            "id": "SEC-COMPLIANCE-001",
-            "name": "Compliance Framework",
-            "description": "Defines compliance requirements and monitoring",
-            "frameworks": {
-                "gdpr": {
-                    "enabled": true,
-                    "version": "2018",
-                    "requirements": [
-                        "consent",
-                        "erasure",
-                        "portability",
-                        "breach-notification"
-                    ]
-                },
-                "sox": {
-                    "enabled": true,
-                    "version": "2002",
-                    "requirements": [
-                        "audit-trail",
-                        "access-control",
-                        "data-integrity"
-                    ]
-                },
-                "hipaa": {
-                    "enabled": false,
-                    "version": "1996",
-                    "requirements": [
-                        "phi-protection",
-                        "access-control",
-                        "audit-trail"
-                    ]
-                },
-                "iso27001": {
-                    "enabled": true,
-                    "version": "2022",
-                    "requirements": [
-                        "information-security",
-                        "risk-management",
-                        "continuous-improvement"
-                    ]
-                }
-            },
-            "monitoring": {
-                "continuous": true,
-                "automated": true,
-                "alerts": true,
-                "reporting": "monthly"
-            }
+        "telemetry-data": {
+          "period": "6m",
+          "description": "Performance and usage telemetry",
+          "autoDelete": true,
+          "aggregate": true
         }
+      }
+    },
+    "access-control": {
+      "id": "SEC-RBAC-001",
+      "name": "Role-Based Access Control",
+      "description": "Defines access control policies and authentication requirements",
+      "source": "OWASP-2024-RBAC",
+      "rbac": true,
+      "mfa": "required",
+      "session-timeout": "8h",
+      "max-login-attempts": 5,
+      "lockout-duration": "30m",
+      "password-policy": {
+        "minLength": 12,
+        "requireUppercase": true,
+        "requireLowercase": true,
+        "requireNumbers": true,
+        "requireSpecialChars": true,
+        "maxAge": "90d"
+      },
+      "roles": {
+        "admin": {
+          "permissions": ["*"],
+          "description": "Full system access"
+        },
+        "user": {
+          "permissions": ["read:own", "write:own", "ai:query"],
+          "description": "Standard user access"
+        },
+        "ai-operator": {
+          "permissions": ["ai:manage", "ai:monitor", "read:ai-logs"],
+          "description": "AI system operator"
+        },
+        "auditor": {
+          "permissions": ["read:audit", "read:logs", "read:reports"],
+          "description": "Audit and compliance access"
+        }
+      }
+    },
+    "audit": {
+      "id": "SEC-AUDIT-001",
+      "name": "Audit and Logging Policy",
+      "description": "Defines audit logging requirements and retention",
+      "source": "ISO-27001-Audit",
+      "logging": "all",
+      "retention": "10y",
+      "encryption": true,
+      "immutable": true,
+      "events": {
+        "authentication": {
+          "enabled": true,
+          "level": "info",
+          "fields": ["userId", "timestamp", "ip", "userAgent", "success"]
+        },
+        "authorization": {
+          "enabled": true,
+          "level": "info",
+          "fields": ["userId", "resource", "action", "granted", "reason"]
+        },
+        "data-access": {
+          "enabled": true,
+          "level": "info",
+          "fields": ["userId", "dataType", "operation", "recordCount"]
+        },
+        "ai-interaction": {
+          "enabled": true,
+          "level": "info",
+          "fields": ["userId", "model", "tokens", "cost", "responseTime"]
+        },
+        "system-change": {
+          "enabled": true,
+          "level": "warn",
+          "fields": ["adminId", "change", "before", "after", "timestamp"]
+        }
+      }
+    },
+    "encryption": {
+      "id": "SEC-ENC-001",
+      "name": "Encryption Policy",
+      "description": "Defines encryption standards and key management",
+      "source": "NIST-SP-800-53",
+      "atRest": "AES-256",
+      "inTransit": "TLS-1.3",
+      "keyRotation": "90d",
+      "algorithm": "RSA-4096",
+      "keyManagement": {
+        "keyStorage": "hardware-security-module",
+        "keyBackup": true,
+        "keyRecovery": true,
+        "keyEscrow": false
+      },
+      "dataClassification": {
+        "public": {
+          "encryption": "none",
+          "description": "Public information"
+        },
+        "internal": {
+          "encryption": "at-rest",
+          "description": "Internal business data"
+        },
+        "confidential": {
+          "encryption": "at-rest-and-transit",
+          "description": "Sensitive business data"
+        },
+        "restricted": {
+          "encryption": "at-rest-and-transit",
+          "keyRotation": "30d",
+          "description": "Highly sensitive data"
+        }
+      }
+    },
+    "privacy": {
+      "id": "SEC-PRIVACY-001",
+      "name": "Privacy and Data Protection",
+      "description": "Defines privacy controls and data protection measures",
+      "source": "GDPR-Article-25",
+      "dataMinimization": true,
+      "purposeLimitation": true,
+      "consentManagement": true,
+      "rightToErasure": true,
+      "dataPortability": true,
+      "privacyByDesign": true,
+      "dataCategories": {
+        "personal": {
+          "processing": "explicit-consent",
+          "retention": "purpose-limited",
+          "anonymization": "required"
+        },
+        "sensitive": {
+          "processing": "explicit-consent",
+          "retention": "minimum-necessary",
+          "encryption": "required",
+          "access": "role-based"
+        },
+        "ai-training": {
+          "processing": "opt-in",
+          "retention": "training-period",
+          "anonymization": "required",
+          "deletion": "on-request"
+        }
+      }
+    },
+    "compliance": {
+      "id": "SEC-COMPLIANCE-001",
+      "name": "Compliance Framework",
+      "description": "Defines compliance requirements and monitoring",
+      "frameworks": {
+        "gdpr": {
+          "enabled": true,
+          "version": "2018",
+          "requirements": [
+            "consent",
+            "erasure",
+            "portability",
+            "breach-notification"
+          ]
+        },
+        "sox": {
+          "enabled": true,
+          "version": "2002",
+          "requirements": ["audit-trail", "access-control", "data-integrity"]
+        },
+        "hipaa": {
+          "enabled": false,
+          "version": "1996",
+          "requirements": ["phi-protection", "access-control", "audit-trail"]
+        },
+        "iso27001": {
+          "enabled": true,
+          "version": "2022",
+          "requirements": [
+            "information-security",
+            "risk-management",
+            "continuous-improvement"
+          ]
+        }
+      },
+      "monitoring": {
+        "continuous": true,
+        "automated": true,
+        "alerts": true,
+        "reporting": "monthly"
+      }
     }
+  }
 }

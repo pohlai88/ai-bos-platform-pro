@@ -84,7 +84,7 @@ export class Telemetry {
       summary: {
         totalEvents: events.length,
         performanceMetrics: this.aggregatePerformanceMetrics(events),
-        anomalyCount: events.filter(e => e.type === 'alert').length,
+        anomalyCount: events.filter((e) => e.type === 'alert').length,
         averageResponseTime: this.calculateAverageResponseTime(events),
       },
       details: events,
@@ -98,10 +98,10 @@ export class Telemetry {
   }
 
   private aggregatePerformanceMetrics(events: Event[]): Record<string, number> {
-    const performanceEvents = events.filter(e => e.type === 'performance');
+    const performanceEvents = events.filter((e) => e.type === 'performance');
     const metrics: Record<string, number[]> = {};
 
-    performanceEvents.forEach(event => {
+    performanceEvents.forEach((event) => {
       if (!metrics[event.name]) {
         metrics[event.name] = [];
       }
@@ -117,8 +117,8 @@ export class Telemetry {
   }
 
   private calculateAverageResponseTime(events: Event[]): number {
-    const responseTimeEvents = events.filter(e =>
-      e.type === 'performance' && e.name.includes('response_time')
+    const responseTimeEvents = events.filter(
+      (e) => e.type === 'performance' && e.name.includes('response_time')
     );
 
     if (responseTimeEvents.length === 0) return 0;
@@ -136,7 +136,11 @@ export class Telemetry {
   }
 
   // Health monitoring methods
-  trackHealthCheck(service: string, status: 'healthy' | 'degraded' | 'unhealthy', details?: Record<string, unknown>): void {
+  trackHealthCheck(
+    service: string,
+    status: 'healthy' | 'degraded' | 'unhealthy',
+    details?: Record<string, unknown>
+  ): void {
     this.trackEvent(
       {
         type: 'health',

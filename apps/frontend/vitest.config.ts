@@ -32,9 +32,12 @@ export default defineConfig({
   resolve: {
     alias: {
       '@ai-bos': resolve(__dirname, '../../packages'),
-      '@ai-bos/shared-infrastructure': resolve(__dirname, '../../packages/shared-infrastructure/src'),
+      '@ai-bos/shared-infrastructure': resolve(
+        __dirname,
+        '../../packages/shared-infrastructure/src'
+      ),
       '@ai-bos/types': resolve(__dirname, '../../packages/types/src'),
       '@ai-bos/logger': resolve(__dirname, '../../packages/logger/src'),
     },
   },
-}); 
+});

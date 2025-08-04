@@ -1,54 +1,40 @@
 {
-    "id": "user-roles",
-    "name": "User Roles Reference",
-    "version": "1.0.0",
-    "description": "Reference data for user roles and their permissions",
-    "roles": [
-        {
-            "id": "admin",
-            "name": "Administrator",
-            "description": "Full system access and control",
-            "permissions": [
-                "read",
-                "write",
-                "delete",
-                "admin"
-            ],
-            "isSystem": true,
-            "createdAt": "2024-01-01T00:00:00Z"
-        },
-        {
-            "id": "user",
-            "name": "User",
-            "description": "Standard user with basic access",
-            "permissions": [
-                "read",
-                "write"
-            ],
-            "isSystem": true,
-            "createdAt": "2024-01-01T00:00:00Z"
-        },
-        {
-            "id": "viewer",
-            "name": "Viewer",
-            "description": "Read-only access to resources",
-            "permissions": [
-                "read"
-            ],
-            "isSystem": true,
-            "createdAt": "2024-01-01T00:00:00Z"
-        },
-        {
-            "id": "manager",
-            "name": "Manager",
-            "description": "Team management and oversight",
-            "permissions": [
-                "read",
-                "write",
-                "manage"
-            ],
-            "isSystem": false,
-            "createdAt": "2024-01-01T00:00:00Z"
-        }
-    ]
+  "id": "user-roles",
+  "name": "User Roles Reference",
+  "version": "1.0.0",
+  "description": "Reference data for user roles and their permissions",
+  "roles": [
+    {
+      "id": "admin",
+      "name": "Administrator",
+      "description": "Full system access and control",
+      "permissions": ["read", "write", "delete", "admin"],
+      "isSystem": true,
+      "createdAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": "user",
+      "name": "User",
+      "description": "Standard user with basic access",
+      "permissions": ["read", "write"],
+      "isSystem": true,
+      "createdAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": "viewer",
+      "name": "Viewer",
+      "description": "Read-only access to resources",
+      "permissions": ["read"],
+      "isSystem": true,
+      "createdAt": "2024-01-01T00:00:00Z"
+    },
+    {
+      "id": "manager",
+      "name": "Manager",
+      "description": "Team management and oversight",
+      "permissions": ["read", "write", "manage"],
+      "isSystem": false,
+      "createdAt": "2024-01-01T00:00:00Z"
+    }
+  ]
 }

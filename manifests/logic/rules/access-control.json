@@ -1,62 +1,56 @@
 {
-    "id": "access-control-rules",
-    "name": "Access Control Business Rules",
-    "version": "1.0.0",
-    "description": "Business rules for access control and permissions",
-    "rules": [
-        {
-            "id": "admin-access",
-            "name": "Admin Access Rule",
-            "condition": {
-                "user.roles": [
-                    "admin"
-                ],
-                "resource.type": "any"
-            },
-            "action": "allow",
-            "priority": 100
-        },
-        {
-            "id": "tenant-isolation",
-            "name": "Tenant Isolation Rule",
-            "condition": {
-                "user.tenantId": "exists",
-                "resource.tenantId": "exists"
-            },
-            "action": "allow",
-            "priority": 50,
-            "additionalCheck": "user.tenantId === resource.tenantId"
-        },
-        {
-            "id": "read-permission",
-            "name": "Read Permission Rule",
-            "condition": {
-                "user.permissions": [
-                    "read"
-                ],
-                "action": "read"
-            },
-            "action": "allow",
-            "priority": 25
-        },
-        {
-            "id": "write-permission",
-            "name": "Write Permission Rule",
-            "condition": {
-                "user.permissions": [
-                    "write"
-                ],
-                "action": "write"
-            },
-            "action": "allow",
-            "priority": 25
-        },
-        {
-            "id": "default-deny",
-            "name": "Default Deny Rule",
-            "condition": {},
-            "action": "deny",
-            "priority": 0
-        }
-    ]
+  "id": "access-control-rules",
+  "name": "Access Control Business Rules",
+  "version": "1.0.0",
+  "description": "Business rules for access control and permissions",
+  "rules": [
+    {
+      "id": "admin-access",
+      "name": "Admin Access Rule",
+      "condition": {
+        "user.roles": ["admin"],
+        "resource.type": "any"
+      },
+      "action": "allow",
+      "priority": 100
+    },
+    {
+      "id": "tenant-isolation",
+      "name": "Tenant Isolation Rule",
+      "condition": {
+        "user.tenantId": "exists",
+        "resource.tenantId": "exists"
+      },
+      "action": "allow",
+      "priority": 50,
+      "additionalCheck": "user.tenantId === resource.tenantId"
+    },
+    {
+      "id": "read-permission",
+      "name": "Read Permission Rule",
+      "condition": {
+        "user.permissions": ["read"],
+        "action": "read"
+      },
+      "action": "allow",
+      "priority": 25
+    },
+    {
+      "id": "write-permission",
+      "name": "Write Permission Rule",
+      "condition": {
+        "user.permissions": ["write"],
+        "action": "write"
+      },
+      "action": "allow",
+      "priority": 25
+    },
+    {
+      "id": "default-deny",
+      "name": "Default Deny Rule",
+      "condition": {},
+      "action": "deny",
+      "priority": 0
+    }
+  ]
 }

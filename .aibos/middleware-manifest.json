@@ -1,0 +1,58 @@
+{
+  "generatedAt": "2024-12-19T10:00:00.000Z",
+  "version": "1.0.0",
+  "middleware": {
+    "cors": {
+      "exports": ["cors"],
+      "async": true,
+      "inputType": "NextRequestFromServer",
+      "outputType": "NextRequestFromServer",
+      "tags": ["security", "cors"],
+      "description": "Handles Cross-Origin Resource Sharing"
+    },
+    "rateLimit": {
+      "exports": ["rateLimit"],
+      "async": true,
+      "inputType": "NextRequestFromServer",
+      "outputType": "NextRequestFromServer",
+      "tags": ["security", "rate-limiting"],
+      "description": "Applies rate limiting to requests"
+    },
+    "auth": {
+      "exports": ["requireAuth"],
+      "async": true,
+      "inputType": "NextRequestFromServer",
+      "outputType": "NextRequestFromAuth",
+      "tags": ["secure", "requires-auth", "authentication"],
+      "description": "Validates user authentication"
+    },
+    "errorHandler": {
+      "exports": ["withErrorHandling"],
+      "async": true,
+      "inputType": "NextRequestFromServer",
+      "outputType": "NextRequestFromServer",
+      "tags": ["error-handling", "logging"],
+      "description": "Handles and logs errors"
+    }
+  },
+  "composition": {
+    "order": ["cors", "rateLimit", "auth", "errorHandler"],
+    "rules": [
+      "CORS must be first to handle preflight requests",
+      "Rate limiting should be applied before authentication",
+      "Authentication should be applied before business logic",
+      "Error handling should wrap the entire request"
+    ]
+  },
+  "validation": {
+    "requiredTags": {
+      "secure": ["auth"],
+      "rate-limiting": ["rateLimit"],
+      "error-handling": ["errorHandler"]
+    },
+    "forbiddenCombinations": [
+      ["auth", "public"],
+      ["rateLimit", "unlimited"]
+    ]
+  }
+}

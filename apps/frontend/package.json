@@ -1,40 +1,59 @@
 {
-  "name": "@ai-bos/frontend",
+  "name": "@aibos/frontend-app",
   "version": "0.1.0-foundation",
-  "description": "AI-BOS Frontend Application",
-  "private": true,
+  "description": "AI-BOS Platform Frontend Application",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "typeCheck": "tsc --noEmit",
-    "lint": "eslint . --ext .ts,.tsx",
-    "test": "vitest run",
-    "clean": "rimraf .next",
     "start": "next start",
-    "type-check": "tsc --noEmit"
+    "clean": "rimraf dist .next",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ai-bos/logger": "workspace:*",
-    "@ai-bos/shared-infrastructure": "workspace:*",
-    "@ai-bos/types": "workspace:*",
+    "@aibos/types": "workspace:*",
+    "@aibos/logger": "workspace:*",
+    "@aibos/shared-infrastructure": "workspace:*",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
-    "lucide-react": "^0.536.0",
-    "next": "^14.0.0",
-    "react": "^18.0.0",
-    "react-dom": "^18.0.0",
-    "tailwind-merge": "^3.3.1"
+    "lucide-react": "^0.263.1",
+    "next": "^14.2.5",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tailwind-merge": "^2.0.0",
+    "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
-    "@testing-library/jest-dom": "^6.6.4",
-    "@testing-library/react": "^16.3.0",
-    "@testing-library/user-event": "^14.6.1",
     "@types/node": "^24.1.0",
-    "@types/react": "^18.0.0",
-    "@types/react-dom": "^18.0.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
     "eslint": "^9.32.0",
-    "eslint-config-next": "^14.0.0",
+    "rimraf": "^6.0.1",
     "typescript": "^5.8.3",
     "vitest": "^3.2.4"
-  }
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "ai-bos",
+    "frontend",
+    "react",
+    "next"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
 }

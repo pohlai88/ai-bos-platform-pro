@@ -17,11 +17,7 @@ export type {
   AIModelUsage,
   AIModelMetrics,
   UserAction,
-  UserActivitySummary
+  UserActivitySummary,
 } from './types';
 
-export {
-  ConsoleTransport,
-  FileTransport,
-  HTTPTransport
-} from './types';
+export { ConsoleTransport, FileTransport, HTTPTransport } from './types';

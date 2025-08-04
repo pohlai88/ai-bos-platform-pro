@@ -164,4 +164,4 @@ export interface UserActivitySummary {
   lastActivity: Date;
   mostUsedFeatures: string[];
   averageSessionDuration: number;
-} 
+}

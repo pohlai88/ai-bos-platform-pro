@@ -1,0 +1,45 @@
+{
+  "name": "@aibos/runtime-protection",
+  "version": "1.0.0",
+  "description": "Runtime protection mechanisms for AI-BOS platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "jest",
+    "lint": "eslint src/**/*.ts",
+    "clean": "rimraf dist"
+  },
+  "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/security-context": "workspace:*",
+    "@aibos/audit-logger": "workspace:*",
+    "@aibos/logger": "workspace:*",
+    "zod": "^3.22.4",
+    "redis": "^4.6.10",
+    "events": "^3.3.0",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "@types/jest": "^29.5.5",
+    "typescript": "^5.2.2",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.1.1",
+    "eslint": "^8.50.0",
+    "@typescript-eslint/eslint-plugin": "^6.7.0",
+    "@typescript-eslint/parser": "^6.7.0",
+    "rimraf": "^5.0.5"
+  },
+  "keywords": [
+    "aibos",
+    "runtime",
+    "protection",
+    "crash-detection",
+    "rate-limiting",
+    "error-classification"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
+}

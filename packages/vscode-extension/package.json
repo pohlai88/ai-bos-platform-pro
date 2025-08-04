@@ -1,0 +1,203 @@
+{
+  "name": "@aibos/vscode-extension",
+  "version": "1.0.0",
+  "description": "VSCode extension for AI-BOS platform development",
+  "main": "./out/extension.js",
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "pretest": "npm run compile && npm run lint",
+    "lint": "eslint src --ext ts",
+    "test": "node ./out/test/runTest.js",
+    "package": "vsce package",
+    "publish": "vsce publish"
+  },
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "aibos",
+    "platform",
+    "development",
+    "manifest",
+    "preview",
+    "debugging"
+  ],
+  "activationEvents": [
+    "onLanguage:json",
+    "onLanguage:typescript",
+    "onLanguage:javascript",
+    "onCommand:aibos.validateManifest",
+    "onCommand:aibos.previewApp",
+    "onCommand:aibos.debugApp",
+    "onCommand:aibos.openDocumentation",
+    "onCommand:aibos.generateManifest",
+    "onCommand:aibos.lintApp",
+    "onCommand:aibos.testApp"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "aibos.validateManifest",
+        "title": "AI-BOS: Validate Manifest",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.previewApp",
+        "title": "AI-BOS: Preview App",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.debugApp",
+        "title": "AI-BOS: Debug App",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.openDocumentation",
+        "title": "AI-BOS: Open Documentation",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.generateManifest",
+        "title": "AI-BOS: Generate Manifest",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.lintApp",
+        "title": "AI-BOS: Lint App",
+        "category": "AI-BOS"
+      },
+      {
+        "command": "aibos.testApp",
+        "title": "AI-BOS: Test App",
+        "category": "AI-BOS"
+      }
+    ],
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "aibos.validateManifest",
+          "when": "resourceExtname == .json"
+        },
+        {
+          "command": "aibos.previewApp",
+          "when": "resourceExtname == .json"
+        },
+        {
+          "command": "aibos.debugApp",
+          "when": "resourceExtname == .json"
+        },
+        {
+          "command": "aibos.openDocumentation"
+        },
+        {
+          "command": "aibos.generateManifest"
+        },
+        {
+          "command": "aibos.lintApp"
+        },
+        {
+          "command": "aibos.testApp"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "aibos.validateManifest",
+          "when": "resourceExtname == .json",
+          "group": "navigation"
+        },
+        {
+          "command": "aibos.previewApp",
+          "when": "resourceExtname == .json",
+          "group": "navigation"
+        },
+        {
+          "command": "aibos.debugApp",
+          "when": "resourceExtname == .json",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "AI-BOS Platform",
+      "properties": {
+        "aibos.platformUrl": {
+          "type": "string",
+          "default": "http://localhost:3000",
+          "description": "AI-BOS platform URL for preview and debugging"
+        },
+        "aibos.apiKey": {
+          "type": "string",
+          "description": "AI-BOS API key for authentication"
+        },
+        "aibos.autoValidate": {
+          "type": "boolean",
+          "default": true,
+          "description": "Automatically validate manifest on save"
+        },
+        "aibos.showIntelliSense": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show IntelliSense for AI-BOS APIs"
+        },
+        "aibos.debugMode": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable debug mode for extension"
+        }
+      }
+    },
+    "languages": [
+      {
+        "id": "aibos-manifest",
+        "aliases": [
+          "AI-BOS Manifest",
+          "aibos-manifest"
+        ],
+        "extensions": [
+          ".aibos.json"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "jsonValidation": [
+      {
+        "fileMatch": "**/manifest.aibos.json",
+        "url": "./schemas/manifest-schema.json"
+      }
+    ]
+  },
+  "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/version-checker": "workspace:*",
+    "@aibos/security-context": "workspace:*",
+    "@aibos/audit-logger": "workspace:*",
+    "zod": "^3.22.4",
+    "vscode-languageclient": "^8.1.0",
+    "vscode-languageserver": "^8.1.0",
+    "vscode-languageserver-textdocument": "^1.0.8"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.74.0",
+    "@types/node": "^18.15.11",
+    "@typescript-eslint/eslint-plugin": "^5.59.0",
+    "@typescript-eslint/parser": "^5.59.0",
+    "eslint": "^8.38.0",
+    "typescript": "^5.0.4",
+    "vsce": "^2.15.0"
+  },
+  "publisher": "aibos-platform",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aibos-platform/vscode-extension.git"
+  },
+  "bugs": {
+    "url": "https://github.com/aibos-platform/vscode-extension/issues"
+  },
+  "homepage": "https://github.com/aibos-platform/vscode-extension#readme",
+  "license": "MIT"
+}

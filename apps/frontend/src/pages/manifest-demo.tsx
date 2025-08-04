@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
-import ManifestRenderer, { ManifestComponent, ManifestContext } from '../components/ManifestRenderer';
+import ManifestRenderer, {
+  ManifestComponent,
+  ManifestContext,
+} from '../components/ManifestRenderer';
 import DashboardLayout from '../components/DashboardLayout';
 
 /**
  * Manifest Demo Page
- * 
+ *
  * Demonstrates the manifest-driven UI components with various configurations
  * and user contexts. Shows permission-aware rendering and responsive layouts.
  */
@@ -21,43 +24,43 @@ const ManifestDemo: React.FC = () => {
         id: 'admin-1',
         role: 'admin',
         permissions: ['read', 'write', 'admin', 'delete', 'manage_users'],
-        tenantId: 'tenant-1'
+        tenantId: 'tenant-1',
       },
       tenant: {
         id: 'tenant-1',
         features: ['feature-1', 'feature-2', 'advanced-analytics', 'ai-chat'],
-        settings: { theme: 'dark', language: 'en' }
+        settings: { theme: 'dark', language: 'en' },
       },
-      debug: debugMode
+      debug: debugMode,
     },
     user: {
       user: {
         id: 'user-1',
         role: 'user',
         permissions: ['read', 'write'],
-        tenantId: 'tenant-1'
+        tenantId: 'tenant-1',
       },
       tenant: {
         id: 'tenant-1',
         features: ['feature-1'],
-        settings: { theme: 'light', language: 'en' }
+        settings: { theme: 'light', language: 'en' },
       },
-      debug: debugMode
+      debug: debugMode,
     },
     guest: {
       user: {
         id: 'guest-1',
         role: 'guest',
         permissions: ['read'],
-        tenantId: 'tenant-1'
+        tenantId: 'tenant-1',
       },
       tenant: {
         id: 'tenant-1',
         features: [],
-        settings: { theme: 'light', language: 'en' }
+        settings: { theme: 'light', language: 'en' },
       },
-      debug: debugMode
-    }
+      debug: debugMode,
+    },
   };
 
   // Sample dashboard layout manifest
@@ -66,7 +69,7 @@ const ManifestDemo: React.FC = () => {
     type: 'grid',
     props: {
       columns: 3,
-      className: 'p-6'
+      className: 'p-6',
     },
     children: [
       // Welcome Card
@@ -74,7 +77,7 @@ const ManifestDemo: React.FC = () => {
         id: 'welcome-card',
         type: 'card',
         props: {
-          className: 'bg-gradient-to-r from-blue-500 to-purple-600 text-white'
+          className: 'bg-gradient-to-r from-blue-500 to-purple-600 text-white',
         },
         children: [
           {
@@ -83,18 +86,18 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 2,
               content: 'Welcome to AI-BOS',
-              className: 'text-white mb-2'
-            }
+              className: 'text-white mb-2',
+            },
           },
           {
             id: 'welcome-text',
             type: 'text',
             props: {
               content: 'Your intelligent business operations platform',
-              className: 'text-blue-100'
-            }
-          }
-        ]
+              className: 'text-blue-100',
+            },
+          },
+        ],
       },
 
       // AI Chat Card (Admin/User only)
@@ -106,11 +109,11 @@ const ManifestDemo: React.FC = () => {
           {
             type: 'feature_flag',
             value: 'ai-chat',
-            operator: 'contains'
-          }
+            operator: 'contains',
+          },
         ],
         props: {
-          className: 'bg-green-50 border-green-200'
+          className: 'bg-green-50 border-green-200',
         },
         children: [
           {
@@ -119,16 +122,16 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 3,
               content: 'AI Assistant',
-              className: 'text-green-800 mb-2'
-            }
+              className: 'text-green-800 mb-2',
+            },
           },
           {
             id: 'ai-chat-text',
             type: 'text',
             props: {
               content: 'Chat with our AI assistant for help and insights',
-              className: 'text-green-700 mb-4'
-            }
+              className: 'text-green-700 mb-4',
+            },
           },
           {
             id: 'ai-chat-button',
@@ -136,10 +139,10 @@ const ManifestDemo: React.FC = () => {
             props: {
               children: 'Start Chat',
               variant: 'success',
-              onClick: () => alert('AI Chat opened!')
-            }
-          }
-        ]
+              onClick: () => alert('AI Chat opened!'),
+            },
+          },
+        ],
       },
 
       // Analytics Card (Admin only)
@@ -151,11 +154,11 @@ const ManifestDemo: React.FC = () => {
           {
             type: 'feature_flag',
             value: 'advanced-analytics',
-            operator: 'contains'
-          }
+            operator: 'contains',
+          },
         ],
         props: {
-          className: 'bg-purple-50 border-purple-200'
+          className: 'bg-purple-50 border-purple-200',
         },
         children: [
           {
@@ -164,16 +167,16 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 3,
               content: 'Advanced Analytics',
-              className: 'text-purple-800 mb-2'
-            }
+              className: 'text-purple-800 mb-2',
+            },
           },
           {
             id: 'analytics-text',
             type: 'text',
             props: {
               content: 'View detailed analytics and performance metrics',
-              className: 'text-purple-700 mb-4'
-            }
+              className: 'text-purple-700 mb-4',
+            },
           },
           {
             id: 'analytics-button',
@@ -181,10 +184,10 @@ const ManifestDemo: React.FC = () => {
             props: {
               children: 'View Analytics',
               variant: 'outline',
-              onClick: () => alert('Analytics opened!')
-            }
-          }
-        ]
+              onClick: () => alert('Analytics opened!'),
+            },
+          },
+        ],
       },
 
       // User Management Card (Admin only)
@@ -193,7 +196,7 @@ const ManifestDemo: React.FC = () => {
         type: 'card',
         permissions: ['manage_users'],
         props: {
-          className: 'bg-red-50 border-red-200'
+          className: 'bg-red-50 border-red-200',
         },
         children: [
           {
@@ -202,16 +205,16 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 3,
               content: 'User Management',
-              className: 'text-red-800 mb-2'
-            }
+              className: 'text-red-800 mb-2',
+            },
           },
           {
             id: 'user-management-text',
             type: 'text',
             props: {
               content: 'Manage users, roles, and permissions',
-              className: 'text-red-700 mb-4'
-            }
+              className: 'text-red-700 mb-4',
+            },
           },
           {
             id: 'user-management-button',
@@ -219,10 +222,10 @@ const ManifestDemo: React.FC = () => {
             props: {
               children: 'Manage Users',
               variant: 'destructive',
-              onClick: () => alert('User Management opened!')
-            }
-          }
-        ]
+              onClick: () => alert('User Management opened!'),
+            },
+          },
+        ],
       },
 
       // Settings Card (All users)
@@ -230,7 +233,7 @@ const ManifestDemo: React.FC = () => {
         id: 'settings-card',
         type: 'card',
         props: {
-          className: 'bg-gray-50 border-gray-200'
+          className: 'bg-gray-50 border-gray-200',
         },
         children: [
           {
@@ -239,16 +242,16 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 3,
               content: 'Settings',
-              className: 'text-gray-800 mb-2'
-            }
+              className: 'text-gray-800 mb-2',
+            },
           },
           {
             id: 'settings-text',
             type: 'text',
             props: {
               content: 'Configure your account and preferences',
-              className: 'text-gray-700 mb-4'
-            }
+              className: 'text-gray-700 mb-4',
+            },
           },
           {
             id: 'settings-button',
@@ -256,10 +259,10 @@ const ManifestDemo: React.FC = () => {
             props: {
               children: 'Open Settings',
               variant: 'secondary',
-              onClick: () => alert('Settings opened!')
-            }
-          }
-        ]
+              onClick: () => alert('Settings opened!'),
+            },
+          },
+        ],
       },
 
       // Debug Info Card (Debug mode only)
@@ -270,16 +273,16 @@ const ManifestDemo: React.FC = () => {
           {
             type: 'custom',
             value: true,
-            operator: 'equals'
-          }
+            operator: 'equals',
+          },
         ],
         metadata: {
           debug: true,
           version: '1.0.0',
-          description: 'Debug information card'
+          description: 'Debug information card',
         },
         props: {
-          className: 'bg-yellow-50 border-yellow-200'
+          className: 'bg-yellow-50 border-yellow-200',
         },
         children: [
           {
@@ -288,20 +291,20 @@ const ManifestDemo: React.FC = () => {
             props: {
               level: 3,
               content: 'Debug Information',
-              className: 'text-yellow-800 mb-2'
-            }
+              className: 'text-yellow-800 mb-2',
+            },
           },
           {
             id: 'debug-text',
             type: 'text',
             props: {
               content: 'This card is only visible in debug mode',
-              className: 'text-yellow-700'
-            }
-          }
-        ]
-      }
-    ]
+              className: 'text-yellow-700',
+            },
+          },
+        ],
+      },
+    ],
   };
 
   // Simple component demo
@@ -309,7 +312,7 @@ const ManifestDemo: React.FC = () => {
     id: 'simple-demo',
     type: 'container',
     props: {
-      className: 'space-y-4'
+      className: 'space-y-4',
     },
     children: [
       {
@@ -318,16 +321,17 @@ const ManifestDemo: React.FC = () => {
         props: {
           level: 1,
           content: 'Manifest-Driven UI Demo',
-          className: 'text-3xl font-bold text-gray-900'
-        }
+          className: 'text-3xl font-bold text-gray-900',
+        },
       },
       {
         id: 'demo-description',
         type: 'text',
         props: {
-          content: 'This demonstrates how UI components can be dynamically rendered based on manifest configurations, user permissions, and conditions.',
-          className: 'text-gray-600 text-lg'
-        }
+          content:
+            'This demonstrates how UI components can be dynamically rendered based on manifest configurations, user permissions, and conditions.',
+          className: 'text-gray-600 text-lg',
+        },
       },
       {
         id: 'demo-button',
@@ -335,59 +339,57 @@ const ManifestDemo: React.FC = () => {
         props: {
           children: 'Click Me!',
           variant: 'primary',
-          onClick: () => alert('Button clicked!')
-        }
-      }
-    ]
+          onClick: () => alert('Button clicked!'),
+        },
+      },
+    ],
   };
 
   const currentContext = userContexts[currentUserRole];
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className='min-h-screen bg-gray-50'>
       {/* Header */}
-      <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center py-4">
-            <h1 className="text-2xl font-bold text-gray-900">
-              AI-BOS Manifest Demo
-            </h1>
-            
+      <header className='bg-white shadow-sm border-b'>
+        <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8'>
+          <div className='flex justify-between items-center py-4'>
+            <h1 className='text-2xl font-bold text-gray-900'>AI-BOS Manifest Demo</h1>
+
             {/* Controls */}
-            <div className="flex items-center space-x-4">
+            <div className='flex items-center space-x-4'>
               {/* User Role Selector */}
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-gray-700">User Role:</label>
+              <div className='flex items-center space-x-2'>
+                <label className='text-sm font-medium text-gray-700'>User Role:</label>
                 <select
                   value={currentUserRole}
                   onChange={(e) => setCurrentUserRole(e.target.value as any)}
-                  className="border border-gray-300 rounded-md px-3 py-1 text-sm"
+                  className='border border-gray-300 rounded-md px-3 py-1 text-sm'
                 >
-                  <option value="admin">Admin</option>
-                  <option value="user">User</option>
-                  <option value="guest">Guest</option>
+                  <option value='admin'>Admin</option>
+                  <option value='user'>User</option>
+                  <option value='guest'>Guest</option>
                 </select>
               </div>
 
               {/* Debug Mode Toggle */}
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-gray-700">Debug Mode:</label>
+              <div className='flex items-center space-x-2'>
+                <label className='text-sm font-medium text-gray-700'>Debug Mode:</label>
                 <input
-                  type="checkbox"
+                  type='checkbox'
                   checked={debugMode}
                   onChange={(e) => setDebugMode(e.target.checked)}
-                  className="rounded border-gray-300"
+                  className='rounded border-gray-300'
                 />
               </div>
 
               {/* Editable Layout Toggle */}
-              <div className="flex items-center space-x-2">
-                <label className="text-sm font-medium text-gray-700">Editable Layout:</label>
+              <div className='flex items-center space-x-2'>
+                <label className='text-sm font-medium text-gray-700'>Editable Layout:</label>
                 <input
-                  type="checkbox"
+                  type='checkbox'
                   checked={editableLayout}
                   onChange={(e) => setEditableLayout(e.target.checked)}
-                  className="rounded border-gray-300"
+                  className='rounded border-gray-300'
                 />
               </div>
             </div>
@@ -396,11 +398,11 @@ const ManifestDemo: React.FC = () => {
       </header>
 
       {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8'>
         {/* Current Context Info */}
-        <div className="mb-8 p-4 bg-white rounded-lg shadow-sm border">
-          <h2 className="text-lg font-semibold text-gray-900 mb-2">Current Context</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+        <div className='mb-8 p-4 bg-white rounded-lg shadow-sm border'>
+          <h2 className='text-lg font-semibold text-gray-900 mb-2'>Current Context</h2>
+          <div className='grid grid-cols-1 md:grid-cols-3 gap-4 text-sm'>
             <div>
               <strong>User Role:</strong> {currentContext.user?.role}
             </div>
@@ -414,15 +416,17 @@ const ManifestDemo: React.FC = () => {
         </div>
 
         {/* Simple Component Demo */}
-        <div className="mb-8">
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Simple Component Demo</h2>
-          <div className="bg-white rounded-lg shadow-sm border p-6">
+        <div className='mb-8'>
+          <h2 className='text-xl font-semibold text-gray-900 mb-4'>Simple Component Demo</h2>
+          <div className='bg-white rounded-lg shadow-sm border p-6'>
             <ManifestRenderer
               manifest={simpleComponentDemo}
               context={currentContext}
               onComponentRender={(componentId, success) => {
                 if (debugMode) {
-                  console.log(`Component ${componentId} rendered: ${success ? 'success' : 'failed'}`);
+                  console.log(
+                    `Component ${componentId} rendered: ${success ? 'success' : 'failed'}`
+                  );
                 }
               }}
               onError={(error, componentId) => {
@@ -434,7 +438,7 @@ const ManifestDemo: React.FC = () => {
 
         {/* Dashboard Layout Demo */}
         <div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-4">Dashboard Layout Demo</h2>
+          <h2 className='text-xl font-semibold text-gray-900 mb-4'>Dashboard Layout Demo</h2>
           <DashboardLayout
             layout={dashboardLayout}
             context={currentContext}
@@ -447,7 +451,9 @@ const ManifestDemo: React.FC = () => {
             }}
             onComponentRender={(componentId, success) => {
               if (debugMode) {
-                console.log(`Dashboard component ${componentId} rendered: ${success ? 'success' : 'failed'}`);
+                console.log(
+                  `Dashboard component ${componentId} rendered: ${success ? 'success' : 'failed'}`
+                );
               }
             }}
             onError={(error, componentId) => {
@@ -458,14 +464,25 @@ const ManifestDemo: React.FC = () => {
 
         {/* Debug Information */}
         {debugMode && (
-          <div className="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-            <h3 className="text-lg font-semibold text-blue-900 mb-2">Debug Information</h3>
-            <div className="text-sm text-blue-800 space-y-1">
-              <div><strong>Current User Role:</strong> {currentUserRole}</div>
-              <div><strong>User Permissions:</strong> {currentContext.user?.permissions.join(', ')}</div>
-              <div><strong>Tenant Features:</strong> {currentContext.tenant?.features.join(', ') || 'None'}</div>
-              <div><strong>Debug Mode:</strong> {debugMode ? 'Enabled' : 'Disabled'}</div>
-              <div><strong>Editable Layout:</strong> {editableLayout ? 'Enabled' : 'Disabled'}</div>
+          <div className='mt-8 p-4 bg-blue-50 border border-blue-200 rounded-lg'>
+            <h3 className='text-lg font-semibold text-blue-900 mb-2'>Debug Information</h3>
+            <div className='text-sm text-blue-800 space-y-1'>
+              <div>
+                <strong>Current User Role:</strong> {currentUserRole}
+              </div>
+              <div>
+                <strong>User Permissions:</strong> {currentContext.user?.permissions.join(', ')}
+              </div>
+              <div>
+                <strong>Tenant Features:</strong>{' '}
+                {currentContext.tenant?.features.join(', ') || 'None'}
+              </div>
+              <div>
+                <strong>Debug Mode:</strong> {debugMode ? 'Enabled' : 'Disabled'}
+              </div>
+              <div>
+                <strong>Editable Layout:</strong> {editableLayout ? 'Enabled' : 'Disabled'}
+              </div>
             </div>
           </div>
         )}
@@ -474,4 +491,4 @@ const ManifestDemo: React.FC = () => {
   );
 };
 
-export default ManifestDemo; 
+export default ManifestDemo;

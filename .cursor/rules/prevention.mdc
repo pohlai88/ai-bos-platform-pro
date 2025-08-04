@@ -1,0 +1,855 @@
+---
+alwaysApply: true
+---
+
+# 🚫 AI-BOS TYPE SAFETY RULES
+
+## **ESSENTIAL: Prevent common type safety issues**
+
+### **1. NextRequest Import Rules** `// Level: required`
+
+- **NEVER** import NextRequest from middleware files
+- **ALWAYS** import NextRequest only from 'next/server'
+- **ALWAYS** use branded types: NextRequestFromServer, NextRequestFromAuth
+
+### **2. TypeScript Anti-Patterns** `// Level: required`
+
+- **NEVER** use `any` type – use `unknown` with narrowing
+- **NEVER** use `as any` – use proper type guards or schema validators
+- **NEVER** assign `unknown` without validation
+- **ALWAYS** use strict typing with branded types
+
+### **3. Middleware Rules** `// Level: required`
+
+- **NEVER** export NextRequest or types from middleware
+- **ALWAYS** use named exports, never default exports
+- **ALWAYS** use ImportRegistry for middleware composition
+
+### **4. API Route Rules** `// Level: required`
+
+- **ALWAYS** define explicit return types (no inference)
+- **ALWAYS** use branded request types
+- **ALWAYS** use structured error classes (e.g., HttpError)
+- **ALWAYS** validate request payloads with schema (e.g., Zod)
+
+### **5. Error Handling Rules** `// Level: required`
+
+- **ALWAYS** use structured `HttpError` class for thrown errors
+- **NEVER** throw raw `Error('...')` objects
+- **ALWAYS** include proper HTTP status codes
+- **NEVER** skip error logging
+- **ALWAYS** handle Zod errors with proper HTTP status codes
+
+### **6. Data Validation Rules** `// Level: required`
+
+- **ALWAYS** use schema validation (`zod`) when handling `req.json()`
+- **NEVER** directly assign `await response.json()` to typed variable
+- **ALWAYS** parse JSON using safe schema validation
+- **NEVER** trust raw request data without validation
+
+### **7. Export Control Rules** `// Level: required`
+
+- **NEVER** export platform or framework types from your own modules
+- **NEVER** re-export NextRequest, NextResponse, or other framework types
+- **ALWAYS** export only your own branded types and functions
+
+### **8. Environment Variable Rules** `// Level: required`
+
+- **ALWAYS** validate environment variables with schema validation (e.g., Zod)
+- **NEVER** use `process.env` directly without validation
+- **ALWAYS** use a centralized config module for env vars
+- **NEVER** access environment variables inline
+
+### **9. Database Interaction Rules** `// Level: required`
+
+- **ALWAYS** use type-safe query builders (e.g., Drizzle, Kysely)
+- **NEVER** use raw SQL without parameterization
+- **ALWAYS** validate database inputs/outputs
+- **NEVER** trust database responses without validation
+
+### **10. Client-Server Contract Rules** `// Level: required`
+
+- **ALWAYS** share Zod schemas between frontend and backend
+- **NEVER** manually type API responses - infer from validation schemas
+- **ALWAYS** use `satisfies` operator for runtime-checked types
+- **NEVER** duplicate type definitions across client/server
+
+### **11. Testing Rules** `// Level: required`
+
+- **ALWAYS** test type boundaries (invalid inputs)
+- **NEVER** use `as` in tests - generate proper test data
+- **ALWAYS** test error cases with expected types
+- **NEVER** skip type validation in tests
+- **ALWAYS** use `schema.parse()` or `schema.safeParse()` for test payloads
+- **NEVER** bypass parsing logic during test setup
+
+### **12. Utility Type Rules** `// Level: required`
+
+- **ALWAYS** prefer `satisfies` over `as` for type assertions
+- **NEVER** use `as` without runtime validation
+- **ALWAYS** use branded types for IDs and critical values
+- **NEVER** cast types without proper validation
+
+### **13. AI Reflection Rules** `// Level: recommended`
+
+- **ALWAYS** include explanation blocks for AI-generated suggestions
+- **NEVER** suggest `as` without justification
+- **ALWAYS** indicate schema boundary logic explicitly
+- **ALWAYS** explain why patterns are prevented or enforced
+
+## **CORRECT PATTERNS**
+
+### **NextRequest Usage**
+
+```typescript
+// ✅ CORRECT - Type-safe request import
+import { NextRequest } from 'next/server';
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+
+export async function GET(req: NextRequestFromServer) {
+  // Type-safe implementation
+}
+```
+
+### **Safe Unknown Parsing**
+
+```typescript
+// ✅ CORRECT - Safe unknown parsing with validation
+import { z } from 'zod';
+
+const UserSchema = z.object({
+  name: z.string(),
+  email: z.string().email(),
+});
+
+const json: unknown = await req.json();
+const validated = UserSchema.parse(json);
+```
+
+### **Structured Error Handling with Zod**
+
+```typescript
+// ✅ CORRECT - Structured error throwing with Zod error handling
+import { HttpError } from '../lib/errors';
+import { ZodError } from 'zod';
+
+try {
+  const validated = UserSchema.parse(body);
+  // Process validated data
+} catch (error) {
+  if (error instanceof ZodError) {
+    throw new HttpError(400, 'Invalid payload: ' + error.message);
+  }
+  throw error; // Re-throw other errors
+}
+
+if (!token) {
+  throw new HttpError(401, 'Authorization required');
+}
+```
+
+### **Explicit Return Types**
+
+```typescript
+// ✅ CORRECT - Explicit return type definition
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    const body = await validateRequest(req, UserSchema);
+    const user = await createUser(body);
+    return { data: user, status: 'success' } as SuccessResponse<User>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+```
+
+### **Environment Variable Validation**
+
+```typescript
+// ✅ CORRECT - Safe environment variable usage
+import { z } from 'zod';
+
+const envSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  JWT_SECRET: z.string().min(32),
+  API_KEY: z.string().optional(),
+});
+
+export const env = envSchema.parse(process.env);
+
+// Usage
+const dbUrl = env.DATABASE_URL; // ✅ Type-safe
+```
+
+### **Database Interaction**
+
+```typescript
+// ✅ CORRECT - Type-safe database operations
+import { db } from '../lib/database';
+import { UserSchema } from '../schemas/user';
+
+export async function getUser(id: string) {
+  const user = await db.user.findUnique({ where: { id } });
+  return UserSchema.parse(user); // ✅ Validate database response
+}
+
+export async function createUser(data: unknown) {
+  const validated = UserSchema.parse(data); // ✅ Validate input
+  return await db.user.create({ data: validated });
+}
+```
+
+### **Client-Server Contract**
+
+```typescript
+// ✅ CORRECT - Shared type safety
+// shared/schemas.ts
+export const UserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string().email(),
+});
+
+export type User = z.infer<typeof UserSchema>;
+
+// frontend
+const response = await fetch('/api/user');
+const data = UserSchema.parse(await response.json()); // ✅ Validate response
+
+// backend
+export async function GET(): Promise<NextResponse> {
+  const user = await db.user.findFirst();
+  return NextResponse.json(UserSchema.parse(user)); // ✅ Validate before sending
+}
+```
+
+### **Branded Types**
+
+```typescript
+// ✅ CORRECT - Branded types for critical values
+type UserId = string & { readonly brand: unique symbol };
+type Email = string & { readonly brand: unique symbol };
+
+function getUser(id: UserId) {
+  // Type-safe user ID
+}
+
+function sendEmail(email: Email) {
+  // Type-safe email
+}
+
+// With validation
+function toUserId(value: string): UserId {
+  if (!isValidId(value)) throw new HttpError(400, 'Invalid ID');
+  return value as UserId;
+}
+
+function toEmail(value: string): Email {
+  if (!isValidEmail(value)) throw new HttpError(400, 'Invalid email');
+  return value as Email;
+}
+```
+
+### **Testing Patterns**
+
+```typescript
+// ✅ CORRECT - Type-safe testing with schema validation
+import { UserSchema } from '../schemas/user';
+
+describe('User API', () => {
+  it('should validate user input', () => {
+    const validUser = {
+      name: 'John Doe',
+      email: 'john@example.com',
+    };
+
+    const result = UserSchema.safeParse(validUser);
+    expect(result.success).toBe(true);
+  });
+
+  it('should reject invalid email', () => {
+    const invalidUser = {
+      name: 'John Doe',
+      email: 'invalid-email',
+    };
+
+    const result = UserSchema.safeParse(invalidUser);
+    expect(result.success).toBe(false);
+  });
+
+  it('should process valid user data', () => {
+    const userData = UserSchema.parse({
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+    });
+
+    expect(userData.name).toBe('Jane Doe');
+    expect(userData.email).toBe('jane@example.com');
+  });
+});
+```
+
+### **Utility Type Usage**
+
+```typescript
+// ✅ CORRECT - Safe type assertions
+const config = {
+  apiUrl: 'https://api.example.com',
+  timeout: 5000,
+} satisfies Config; // ✅ Runtime-checked type
+
+// Instead of
+const config = {
+  apiUrl: 'https://api.example.com',
+  timeout: 5000,
+} as Config; // ❌ Unsafe
+```
+
+### **API Route Usage**
+
+```typescript
+// ✅ CORRECT - Complete type-safe API route
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+import { SuccessResponse, ErrorResponse } from '../types/prevention/branded-types';
+import { validateRequest } from '../lib/validation';
+import { UserSchema } from '../schemas/user';
+import { HttpError } from '../lib/errors';
+
+export async function GET(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User[]> | ErrorResponse> {
+  try {
+    const users = await getUsers();
+    return { data: users, status: 'success' } as SuccessResponse<User[]>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    const body = await validateRequest(req, UserSchema);
+    const user = await createUser(body);
+    return { data: user, status: 'success' } as SuccessResponse<User>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating code:**
+
+1. **ALWAYS** check for NextRequest import conflicts
+2. **ALWAYS** use branded types for type safety
+3. **ALWAYS** implement proper error handling with HttpError
+4. **ALWAYS** validate unknown data with schemas
+5. **ALWAYS** define explicit return types
+6. **NEVER** generate `any` types or unsafe patterns
+7. **NEVER** export framework types from your modules
+8. **ALWAYS** validate environment variables
+9. **ALWAYS** use type-safe database operations
+10. **ALWAYS** share schemas between client/server
+11. **ALWAYS** test type boundaries
+12. **ALWAYS** prefer `satisfies` over `as`
+13. **ALWAYS** explain why patterns are enforced or prevented
+
+### **When reviewing code:**
+
+1. **REJECT** any code with `any` usage
+2. **REJECT** duplicate NextRequest imports
+3. **REJECT** middleware exporting NextRequest
+4. **REJECT** missing error handling
+5. **REJECT** unvalidated unknown data
+6. **REJECT** inferred return types
+7. **REJECT** raw Error objects
+8. **REJECT** direct `process.env` usage
+9. **REJECT** raw SQL queries
+10. **REJECT** duplicate type definitions
+11. **REJECT** unsafe type assertions
+12. **REJECT** missing test validation
+13. **REJECT** unexplained pattern violations
+
+## **ERROR PREVENTION**
+
+If you encounter these patterns, **STOP** and fix them:
+
+- ❌ `import { NextRequest } from '../middleware/auth'`
+- ❌ `const data: any = response.json()`
+- ❌ `export default function middleware()`
+- ❌ `export { NextRequest } from './middleware'`
+- ❌ `throw new Error('Unauthorized')`
+- ❌ `const user: User = await req.json()`
+- ❌ `export async function GET(req) { ... }`
+- ❌ `const dbUrl = process.env.DATABASE_URL`
+- ❌ `const user = await db.query('SELECT * FROM users')`
+- ❌ `type User = { id: string; name: string }` (duplicated)
+- ❌ `const config = {} as Config`
+- ❌ `test('should work', () => { expect(user as User).toBeDefined() })`
+- ❌ `catch (error) { console.error(error) }` (no Zod handling)
+
+**REPLACE WITH:**
+
+- ✅ `import { NextRequest } from 'next/server'`
+- ✅ `const data = UserSchema.parse(await response.json())`
+- ✅ `export function middleware()`
+- ✅ `export { requireAuth } from './middleware'`
+- ✅ `throw new HttpError(401, 'Unauthorized')`
+- ✅ `const user = UserSchema.parse(await req.json())`
+- ✅ `export async function GET(req: NextRequestFromServer): Promise<...> { ... }`
+- ✅ `const dbUrl = env.DATABASE_URL`
+- ✅ `const user = await db.user.findUnique({ where: { id } })`
+- ✅ `import { UserSchema } from '../shared/schemas'`
+- ✅ `const config = {} satisfies Config`
+- ✅ `test('should work', () => { expect(UserSchema.parse(user)).toBeDefined() })`
+- ✅ `catch (error) { if (error instanceof ZodError) throw new HttpError(400, 'Invalid payload'); throw error; }`
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** suggest code that violates these patterns
+2. **ALWAYS** enforce strict types in responses
+3. **NEVER** infer API route return types
+4. **NEVER** generate unvalidated unknown data usage
+5. **ALWAYS** use structured error classes
+6. **NEVER** export framework types from modules
+7. **ALWAYS** validate data with schemas
+8. **NEVER** generate unsafe or error-prone code
+9. **ALWAYS** validate environment variables
+10. **ALWAYS** use type-safe database operations
+11. **ALWAYS** share schemas between client/server
+12. **ALWAYS** prefer `satisfies` over `as`
+13. **ALWAYS** explain why patterns are enforced or prevented
+
+This rule ensures **bulletproof type-safe code without overengineering**.
+
+# 🚫 AI-BOS TYPE SAFETY RULES
+
+## **ESSENTIAL: Prevent common type safety issues**
+
+### **1. NextRequest Import Rules** `// Level: required`
+
+- **NEVER** import NextRequest from middleware files
+- **ALWAYS** import NextRequest only from 'next/server'
+- **ALWAYS** use branded types: NextRequestFromServer, NextRequestFromAuth
+
+### **2. TypeScript Anti-Patterns** `// Level: required`
+
+- **NEVER** use `any` type – use `unknown` with narrowing
+- **NEVER** use `as any` – use proper type guards or schema validators
+- **NEVER** assign `unknown` without validation
+- **ALWAYS** use strict typing with branded types
+
+### **3. Middleware Rules** `// Level: required`
+
+- **NEVER** export NextRequest or types from middleware
+- **ALWAYS** use named exports, never default exports
+- **ALWAYS** use ImportRegistry for middleware composition
+
+### **4. API Route Rules** `// Level: required`
+
+- **ALWAYS** define explicit return types (no inference)
+- **ALWAYS** use branded request types
+- **ALWAYS** use structured error classes (e.g., HttpError)
+- **ALWAYS** validate request payloads with schema (e.g., Zod)
+
+### **5. Error Handling Rules** `// Level: required`
+
+- **ALWAYS** use structured `HttpError` class for thrown errors
+- **NEVER** throw raw `Error('...')` objects
+- **ALWAYS** include proper HTTP status codes
+- **NEVER** skip error logging
+- **ALWAYS** handle Zod errors with proper HTTP status codes
+
+### **6. Data Validation Rules** `// Level: required`
+
+- **ALWAYS** use schema validation (`zod`) when handling `req.json()`
+- **NEVER** directly assign `await response.json()` to typed variable
+- **ALWAYS** parse JSON using safe schema validation
+- **NEVER** trust raw request data without validation
+
+### **7. Export Control Rules** `// Level: required`
+
+- **NEVER** export platform or framework types from your own modules
+- **NEVER** re-export NextRequest, NextResponse, or other framework types
+- **ALWAYS** export only your own branded types and functions
+
+### **8. Environment Variable Rules** `// Level: required`
+
+- **ALWAYS** validate environment variables with schema validation (e.g., Zod)
+- **NEVER** use `process.env` directly without validation
+- **ALWAYS** use a centralized config module for env vars
+- **NEVER** access environment variables inline
+
+### **9. Database Interaction Rules** `// Level: required`
+
+- **ALWAYS** use type-safe query builders (e.g., Drizzle, Kysely)
+- **NEVER** use raw SQL without parameterization
+- **ALWAYS** validate database inputs/outputs
+- **NEVER** trust database responses without validation
+
+### **10. Client-Server Contract Rules** `// Level: required`
+
+- **ALWAYS** share Zod schemas between frontend and backend
+- **NEVER** manually type API responses - infer from validation schemas
+- **ALWAYS** use `satisfies` operator for runtime-checked types
+- **NEVER** duplicate type definitions across client/server
+
+### **11. Testing Rules** `// Level: required`
+
+- **ALWAYS** test type boundaries (invalid inputs)
+- **NEVER** use `as` in tests - generate proper test data
+- **ALWAYS** test error cases with expected types
+- **NEVER** skip type validation in tests
+- **ALWAYS** use `schema.parse()` or `schema.safeParse()` for test payloads
+- **NEVER** bypass parsing logic during test setup
+
+### **12. Utility Type Rules** `// Level: required`
+
+- **ALWAYS** prefer `satisfies` over `as` for type assertions
+- **NEVER** use `as` without runtime validation
+- **ALWAYS** use branded types for IDs and critical values
+- **NEVER** cast types without proper validation
+
+### **13. AI Reflection Rules** `// Level: recommended`
+
+- **ALWAYS** include explanation blocks for AI-generated suggestions
+- **NEVER** suggest `as` without justification
+- **ALWAYS** indicate schema boundary logic explicitly
+- **ALWAYS** explain why patterns are prevented or enforced
+
+## **CORRECT PATTERNS**
+
+### **NextRequest Usage**
+
+```typescript
+// ✅ CORRECT - Type-safe request import
+import { NextRequest } from 'next/server';
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+
+export async function GET(req: NextRequestFromServer) {
+  // Type-safe implementation
+}
+```
+
+### **Safe Unknown Parsing**
+
+```typescript
+// ✅ CORRECT - Safe unknown parsing with validation
+import { z } from 'zod';
+
+const UserSchema = z.object({
+  name: z.string(),
+  email: z.string().email(),
+});
+
+const json: unknown = await req.json();
+const validated = UserSchema.parse(json);
+```
+
+### **Structured Error Handling with Zod**
+
+```typescript
+// ✅ CORRECT - Structured error throwing with Zod error handling
+import { HttpError } from '../lib/errors';
+import { ZodError } from 'zod';
+
+try {
+  const validated = UserSchema.parse(body);
+  // Process validated data
+} catch (error) {
+  if (error instanceof ZodError) {
+    throw new HttpError(400, 'Invalid payload: ' + error.message);
+  }
+  throw error; // Re-throw other errors
+}
+
+if (!token) {
+  throw new HttpError(401, 'Authorization required');
+}
+```
+
+### **Explicit Return Types**
+
+```typescript
+// ✅ CORRECT - Explicit return type definition
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    const body = await validateRequest(req, UserSchema);
+    const user = await createUser(body);
+    return { data: user, status: 'success' } as SuccessResponse<User>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+```
+
+### **Environment Variable Validation**
+
+```typescript
+// ✅ CORRECT - Safe environment variable usage
+import { z } from 'zod';
+
+const envSchema = z.object({
+  DATABASE_URL: z.string().url(),
+  NODE_ENV: z.enum(['development', 'production', 'test']),
+  JWT_SECRET: z.string().min(32),
+  API_KEY: z.string().optional(),
+});
+
+export const env = envSchema.parse(process.env);
+
+// Usage
+const dbUrl = env.DATABASE_URL; // ✅ Type-safe
+```
+
+### **Database Interaction**
+
+```typescript
+// ✅ CORRECT - Type-safe database operations
+import { db } from '../lib/database';
+import { UserSchema } from '../schemas/user';
+
+export async function getUser(id: string) {
+  const user = await db.user.findUnique({ where: { id } });
+  return UserSchema.parse(user); // ✅ Validate database response
+}
+
+export async function createUser(data: unknown) {
+  const validated = UserSchema.parse(data); // ✅ Validate input
+  return await db.user.create({ data: validated });
+}
+```
+
+### **Client-Server Contract**
+
+```typescript
+// ✅ CORRECT - Shared type safety
+// shared/schemas.ts
+export const UserSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  email: z.string().email(),
+});
+
+export type User = z.infer<typeof UserSchema>;
+
+// frontend
+const response = await fetch('/api/user');
+const data = UserSchema.parse(await response.json()); // ✅ Validate response
+
+// backend
+export async function GET(): Promise<NextResponse> {
+  const user = await db.user.findFirst();
+  return NextResponse.json(UserSchema.parse(user)); // ✅ Validate before sending
+}
+```
+
+### **Branded Types**
+
+```typescript
+// ✅ CORRECT - Branded types for critical values
+type UserId = string & { readonly brand: unique symbol };
+type Email = string & { readonly brand: unique symbol };
+
+function getUser(id: UserId) {
+  // Type-safe user ID
+}
+
+function sendEmail(email: Email) {
+  // Type-safe email
+}
+
+// With validation
+function toUserId(value: string): UserId {
+  if (!isValidId(value)) throw new HttpError(400, 'Invalid ID');
+  return value as UserId;
+}
+
+function toEmail(value: string): Email {
+  if (!isValidEmail(value)) throw new HttpError(400, 'Invalid email');
+  return value as Email;
+}
+```
+
+### **Testing Patterns**
+
+```typescript
+// ✅ CORRECT - Type-safe testing with schema validation
+import { UserSchema } from '../schemas/user';
+
+describe('User API', () => {
+  it('should validate user input', () => {
+    const validUser = {
+      name: 'John Doe',
+      email: 'john@example.com',
+    };
+
+    const result = UserSchema.safeParse(validUser);
+    expect(result.success).toBe(true);
+  });
+
+  it('should reject invalid email', () => {
+    const invalidUser = {
+      name: 'John Doe',
+      email: 'invalid-email',
+    };
+
+    const result = UserSchema.safeParse(invalidUser);
+    expect(result.success).toBe(false);
+  });
+
+  it('should process valid user data', () => {
+    const userData = UserSchema.parse({
+      name: 'Jane Doe',
+      email: 'jane@example.com',
+    });
+
+    expect(userData.name).toBe('Jane Doe');
+    expect(userData.email).toBe('jane@example.com');
+  });
+});
+```
+
+### **Utility Type Usage**
+
+```typescript
+// ✅ CORRECT - Safe type assertions
+const config = {
+  apiUrl: 'https://api.example.com',
+  timeout: 5000,
+} satisfies Config; // ✅ Runtime-checked type
+
+// Instead of
+const config = {
+  apiUrl: 'https://api.example.com',
+  timeout: 5000,
+} as Config; // ❌ Unsafe
+```
+
+### **API Route Usage**
+
+```typescript
+// ✅ CORRECT - Complete type-safe API route
+import { NextRequestFromServer } from '../types/prevention/branded-types';
+import { SuccessResponse, ErrorResponse } from '../types/prevention/branded-types';
+import { validateRequest } from '../lib/validation';
+import { UserSchema } from '../schemas/user';
+import { HttpError } from '../lib/errors';
+
+export async function GET(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User[]> | ErrorResponse> {
+  try {
+    const users = await getUsers();
+    return { data: users, status: 'success' } as SuccessResponse<User[]>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+
+export async function POST(
+  req: NextRequestFromServer
+): Promise<SuccessResponse<User> | ErrorResponse> {
+  try {
+    const body = await validateRequest(req, UserSchema);
+    const user = await createUser(body);
+    return { data: user, status: 'success' } as SuccessResponse<User>;
+  } catch (error) {
+    return { error: error.message, status: 'error' } as ErrorResponse;
+  }
+}
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating code:**
+
+1. **ALWAYS** check for NextRequest import conflicts
+2. **ALWAYS** use branded types for type safety
+3. **ALWAYS** implement proper error handling with HttpError
+4. **ALWAYS** validate unknown data with schemas
+5. **ALWAYS** define explicit return types
+6. **NEVER** generate `any` types or unsafe patterns
+7. **NEVER** export framework types from your modules
+8. **ALWAYS** validate environment variables
+9. **ALWAYS** use type-safe database operations
+10. **ALWAYS** share schemas between client/server
+11. **ALWAYS** test type boundaries
+12. **ALWAYS** prefer `satisfies` over `as`
+13. **ALWAYS** explain why patterns are enforced or prevented
+
+### **When reviewing code:**
+
+1. **REJECT** any code with `any` usage
+2. **REJECT** duplicate NextRequest imports
+3. **REJECT** middleware exporting NextRequest
+4. **REJECT** missing error handling
+5. **REJECT** unvalidated unknown data
+6. **REJECT** inferred return types
+7. **REJECT** raw Error objects
+8. **REJECT** direct `process.env` usage
+9. **REJECT** raw SQL queries
+10. **REJECT** duplicate type definitions
+11. **REJECT** unsafe type assertions
+12. **REJECT** missing test validation
+13. **REJECT** unexplained pattern violations
+
+## **ERROR PREVENTION**
+
+If you encounter these patterns, **STOP** and fix them:
+
+- ❌ `import { NextRequest } from '../middleware/auth'`
+- ❌ `const data: any = response.json()`
+- ❌ `export default function middleware()`
+- ❌ `export { NextRequest } from './middleware'`
+- ❌ `throw new Error('Unauthorized')`
+- ❌ `const user: User = await req.json()`
+- ❌ `export async function GET(req) { ... }`
+- ❌ `const dbUrl = process.env.DATABASE_URL`
+- ❌ `const user = await db.query('SELECT * FROM users')`
+- ❌ `type User = { id: string; name: string }` (duplicated)
+- ❌ `const config = {} as Config`
+- ❌ `test('should work', () => { expect(user as User).toBeDefined() })`
+- ❌ `catch (error) { console.error(error) }` (no Zod handling)
+
+**REPLACE WITH:**
+
+- ✅ `import { NextRequest } from 'next/server'`
+- ✅ `const data = UserSchema.parse(await response.json())`
+- ✅ `export function middleware()`
+- ✅ `export { requireAuth } from './middleware'`
+- ✅ `throw new HttpError(401, 'Unauthorized')`
+- ✅ `const user = UserSchema.parse(await req.json())`
+- ✅ `export async function GET(req: NextRequestFromServer): Promise<...> { ... }`
+- ✅ `const dbUrl = env.DATABASE_URL`
+- ✅ `const user = await db.user.findUnique({ where: { id } })`
+- ✅ `import { UserSchema } from '../shared/schemas'`
+- ✅ `const config = {} satisfies Config`
+- ✅ `test('should work', () => { expect(UserSchema.parse(user)).toBeDefined() })`
+- ✅ `catch (error) { if (error instanceof ZodError) throw new HttpError(400, 'Invalid payload'); throw error; }`
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** suggest code that violates these patterns
+2. **ALWAYS** enforce strict types in responses
+3. **NEVER** infer API route return types
+4. **NEVER** generate unvalidated unknown data usage
+5. **ALWAYS** use structured error classes
+6. **NEVER** export framework types from modules
+7. **ALWAYS** validate data with schemas
+8. **NEVER** generate unsafe or error-prone code
+9. **ALWAYS** validate environment variables
+10. **ALWAYS** use type-safe database operations
+11. **ALWAYS** share schemas between client/server
+12. **ALWAYS** prefer `satisfies` over `as`
+13. **ALWAYS** explain why patterns are enforced or prevented
+
+This rule ensures **bulletproof type-safe code without overengineering**.

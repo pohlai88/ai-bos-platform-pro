@@ -8,7 +8,7 @@ vi.mock('fs', () => ({
   readFileSync: vi.fn(),
   writeFileSync: vi.fn(),
   existsSync: vi.fn(),
-  mkdirSync: vi.fn()
+  mkdirSync: vi.fn(),
 }));
 
 // Mock child_process
@@ -17,7 +17,7 @@ const mockSpawn = vi.fn();
 
 vi.mock('child_process', () => ({
   execSync: mockExecSync,
-  spawn: mockSpawn
+  spawn: mockSpawn,
 }));
 
 describe('Enhanced Development CLI', () => {
@@ -28,13 +28,13 @@ describe('Enhanced Development CLI', () => {
   let mockMkdirSync: any;
   beforeEach(() => {
     cli = new DevCLI();
-    
+
     // Get mocked functions
     mockReadFileSync = vi.mocked(readFileSync);
     mockWriteFileSync = vi.mocked(writeFileSync);
     mockExistsSync = vi.mocked(existsSync);
     mockMkdirSync = vi.mocked(mkdirSync);
-    
+
     // Reset mocks
     vi.clearAllMocks();
   });
@@ -48,7 +48,7 @@ describe('Enhanced Development CLI', () => {
       // Mock process.version
       Object.defineProperty(process, 'version', {
         value: 'v18.0.0',
-        configurable: true
+        configurable: true,
       });
 
       mockExecSync.mockReturnValue(Buffer.from('8.0.0')); // pnpm version
@@ -60,7 +60,7 @@ describe('Enhanced Development CLI', () => {
     it('should reject old Node.js version', async () => {
       Object.defineProperty(process, 'version', {
         value: 'v16.0.0',
-        configurable: true
+        configurable: true,
       });
 
       await expect(cli['validateEnvironment']()).rejects.toThrow('Node.js 18.0.0+ required');
@@ -69,7 +69,7 @@ describe('Enhanced Development CLI', () => {
     it('should check for required directories', async () => {
       Object.defineProperty(process, 'version', {
         value: 'v18.0.0',
-        configurable: true
+        configurable: true,
       });
 
       mockExecSync.mockReturnValue(Buffer.from('8.0.0'));
@@ -112,8 +112,8 @@ describe('Enhanced Development CLI', () => {
           audit: { id: 'test' },
           encryption: { id: 'test' },
           privacy: { id: 'test' },
-          compliance: { id: 'test' }
-        }
+          compliance: { id: 'test' },
+        },
       };
 
       const result = cli['validateSecurityPolicies'](validPolicies);
@@ -122,7 +122,7 @@ describe('Enhanced Development CLI', () => {
 
     it('should reject invalid security policies', () => {
       const invalidPolicies = {
-        version: '1.0.0'
+        version: '1.0.0',
         // Missing policies
       };
 
@@ -132,7 +132,7 @@ describe('Enhanced Development CLI', () => {
 
     it('should generate security policy errors', () => {
       const invalidPolicies = {
-        version: '1.0.0'
+        version: '1.0.0',
         // Missing policies
       };
 
@@ -150,8 +150,8 @@ describe('Enhanced Development CLI', () => {
           path: '/test/path',
           type: 'security',
           valid: true,
-          errors: []
-        }
+          errors: [],
+        },
       ];
 
       const types = await cli['generateTypeDefinitions'](manifests);
@@ -179,8 +179,8 @@ describe('Enhanced Development CLI', () => {
           path: '/test/path',
           type: 'security',
           valid: true,
-          errors: []
-        }
+          errors: [],
+        },
       ]);
 
       const health = await cli['checkManifestorHealth']();
@@ -229,8 +229,8 @@ describe('Enhanced Development CLI', () => {
           path: '/test/path',
           type: 'security',
           valid: true,
-          errors: []
-        }
+          errors: [],
+        },
       ]);
 
       const health = await cli['checkSecurityHealth']();
@@ -302,38 +302,38 @@ describe('Enhanced Development CLI', () => {
           path: '/test/path',
           type: 'security',
           valid: true,
-          errors: []
-        }
+          errors: [],
+        },
       ]);
       vi.spyOn(cli as any, 'generateTypeDefinitions').mockResolvedValue('test types');
       vi.spyOn(cli as any, 'writeTypeDefinitions').mockResolvedValue();
       vi.spyOn(cli as any, 'checkManifestorHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'All manifests valid'
+        message: 'All manifests valid',
       });
       vi.spyOn(cli as any, 'checkDatabaseHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'Database healthy'
+        message: 'Database healthy',
       });
       vi.spyOn(cli as any, 'checkAIGovernorHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'AI Governor healthy'
+        message: 'AI Governor healthy',
       });
       vi.spyOn(cli as any, 'checkAuthAgentHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'Auth Agent healthy'
+        message: 'Auth Agent healthy',
       });
       vi.spyOn(cli as any, 'checkTelemetryHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'Telemetry healthy'
+        message: 'Telemetry healthy',
       });
       vi.spyOn(cli as any, 'checkSecurityHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'Security healthy'
+        message: 'Security healthy',
       });
       vi.spyOn(cli as any, 'checkBuildHealth').mockResolvedValue({
         status: 'healthy',
-        message: 'Build healthy'
+        message: 'Build healthy',
       });
 
       const consoleSpy = vi.spyOn(console, 'log').mockImplementation(() => {});
@@ -346,7 +346,9 @@ describe('Enhanced Development CLI', () => {
 
     it('should handle bootstrap failures', async () => {
       // Mock environment validation to fail
-      vi.spyOn(cli as any, 'validateEnvironment').mockRejectedValue(new Error('Environment check failed'));
+      vi.spyOn(cli as any, 'validateEnvironment').mockRejectedValue(
+        new Error('Environment check failed')
+      );
 
       const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
 
@@ -362,12 +364,12 @@ describe('Enhanced Development CLI', () => {
       // Mock all health checks
       const mockHealthChecks = [
         'checkManifestorHealth',
-        'checkDatabaseHealth', 
+        'checkDatabaseHealth',
         'checkAIGovernorHealth',
         'checkAuthAgentHealth',
         'checkTelemetryHealth',
         'checkSecurityHealth',
-        'checkBuildHealth'
+        'checkBuildHealth',
       ];
 
       // Mock 6 out of 7 healthy (85.7% - should be ready)
@@ -376,13 +378,13 @@ describe('Enhanced Development CLI', () => {
         const status = i < 6 ? 'healthy' : 'unhealthy';
         vi.spyOn(cli as any, method).mockResolvedValue({
           status,
-          message: `${method} ${status}`
+          message: `${method} ${status}`,
         });
       }
 
       const health = await cli.healthCheck();
 
-      expect(health.score).toBeCloseTo(6/7, 2);
+      expect(health.score).toBeCloseTo(6 / 7, 2);
       expect(health.ready).toBe(true);
     });
 
@@ -390,12 +392,12 @@ describe('Enhanced Development CLI', () => {
       // Mock only 3 out of 7 healthy (42.9% - should not be ready)
       const mockHealthChecks = [
         'checkManifestorHealth',
-        'checkDatabaseHealth', 
+        'checkDatabaseHealth',
         'checkAIGovernorHealth',
         'checkAuthAgentHealth',
         'checkTelemetryHealth',
         'checkSecurityHealth',
-        'checkBuildHealth'
+        'checkBuildHealth',
       ];
 
       for (let i = 0; i < mockHealthChecks.length; i++) {
@@ -403,14 +405,14 @@ describe('Enhanced Development CLI', () => {
         const status = i < 3 ? 'healthy' : 'unhealthy';
         vi.spyOn(cli as any, method).mockResolvedValue({
           status,
-          message: `${method} ${status}`
+          message: `${method} ${status}`,
         });
       }
 
       const health = await cli.healthCheck();
 
-      expect(health.score).toBeCloseTo(3/7, 2);
+      expect(health.score).toBeCloseTo(3 / 7, 2);
       expect(health.ready).toBe(false);
     });
   });
-}); 
+});

@@ -1,0 +1,52 @@
+{
+  "name": "@aibos/test-runner",
+  "version": "1.0.0",
+  "description": "AI-BOS Platform Integration Test Runner",
+  "main": "dist/demo.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build && node dist/demo.js",
+    "test:integration": "npm run build && node dist/integration-test.js",
+    "test:component": "npm run build && node dist/component-test.js",
+    "test:app": "npm run build && node dist/app-demo.js",
+    "demo": "npm run build && node dist/demo.js",
+    "dev": "ts-node demo.ts",
+    "dev:integration": "ts-node ../integration-test/full-stack-demo.ts",
+    "dev:component": "ts-node demo.ts",
+    "dev:app": "ts-node demo.ts"
+  },
+  "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/security-context": "workspace:*",
+    "@aibos/state-bus": "workspace:*",
+    "@aibos/audit-logger": "workspace:*",
+    "@aibos/version-checker": "workspace:*",
+    "@aibos/cli": "workspace:*",
+    "@aibos/runtime-protection": "workspace:*",
+    "@aibos/monetization": "workspace:*",
+    "@aibos/vscode-extension": "workspace:*",
+    "zod": "^3.22.4",
+    "redis": "^4.6.7",
+    "@supabase/supabase-js": "^2.38.4",
+    "stripe": "^14.7.0",
+    "jsonwebtoken": "^9.0.2",
+    "node-cron": "^3.0.3"
+  },
+  "devDependencies": {
+    "@types/node": "^18.15.11",
+    "typescript": "^5.0.4",
+    "ts-node": "^10.9.1"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "aibos",
+    "platform",
+    "testing",
+    "integration",
+    "demo"
+  ],
+  "author": "AI-BOS Platform Team",
+  "license": "MIT"
+} 

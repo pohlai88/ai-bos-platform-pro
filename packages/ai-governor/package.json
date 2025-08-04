@@ -1,25 +1,49 @@
 {
-  "name": "@ai-bos/ai-governor",
+  "name": "@aibos/ai-governor",
   "version": "0.1.0-foundation",
-  "description": "AI model orchestration and governance for AI-BOS",
-  "main": "src/index.ts",
-  "types": "src/index.ts",
+  "description": "AI-BOS Platform AI Governance System",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "typeCheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts,.tsx",
-    "test": "vitest run",
     "clean": "rimraf dist",
-    "type-check": "tsc --noEmit"
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@ai-bos/types": "workspace:*",
-    "@ai-bos/shared-infrastructure": "workspace:*",
-    "@ai-bos/logger": "workspace:*"
+    "@aibos/types": "workspace:*",
+    "@aibos/shared-infrastructure": "workspace:*",
+    "@aibos/logger": "workspace:*",
+    "zod": "^3.22.4"
   },
   "devDependencies": {
-    "typescript": "^5.3.3",
-    "vitest": "^1.2.1"
-  }
+    "@types/node": "^24.1.0",
+    "eslint": "^9.32.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "files": [
+    "dist"
+  ],
+  "keywords": [
+    "ai-bos",
+    "ai",
+    "governance",
+    "compliance"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
 }

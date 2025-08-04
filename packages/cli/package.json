@@ -1,0 +1,49 @@
+{
+  "name": "@aibos/cli",
+  "version": "1.0.0",
+  "description": "Enhanced CLI with lint, test, audit commands for AI-BOS platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "aibos": "./dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/security-context": "workspace:*",
+    "@aibos/version-checker": "workspace:*",
+    "@aibos/audit-logger": "workspace:*",
+    "@aibos/logger": "workspace:*",
+    "zod": "^3.22.4",
+    "commander": "^11.1.0",
+    "chalk": "^5.3.0",
+    "ora": "^7.0.1",
+    "inquirer": "^9.2.12",
+    "fs-extra": "^11.1.1",
+    "glob": "^10.3.10"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.7",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.55.0"
+  },
+  "keywords": [
+    "cli",
+    "lint",
+    "test",
+    "audit",
+    "aibos",
+    "platform"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
+}

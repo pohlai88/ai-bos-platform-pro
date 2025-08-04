@@ -1,0 +1,58 @@
+{
+  "name": "@aibos/database",
+  "version": "0.1.0-foundation",
+  "description": "AI-BOS Platform Database Layer",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "clean": "rimraf dist",
+    "lint": "eslint src",
+    "lint:fix": "eslint src --fix",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:unit": "vitest run --reporter=verbose",
+    "test:integration": "vitest run src/test/supabase-integration.test.ts --reporter=verbose",
+    "test:all": "vitest run --reporter=verbose",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio",
+    "db:push": "drizzle-kit push"
+  },
+  "dependencies": {
+    "@aibos/shared-infrastructure": "workspace:*",
+    "drizzle-orm": "^0.32.1",
+    "postgres": "^3.4.4",
+    "zod": "^4.0.14"
+  },
+  "devDependencies": {
+    "@types/node": "^24.1.0",
+    "drizzle-kit": "^0.31.4",
+    "eslint": "^9.32.0",
+    "rimraf": "^6.0.1",
+    "typescript": "^5.8.3",
+    "vitest": "^3.2.4"
+  },
+  "keywords": [
+    "ai-bos",
+    "database",
+    "drizzle",
+    "postgresql",
+    "orm"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

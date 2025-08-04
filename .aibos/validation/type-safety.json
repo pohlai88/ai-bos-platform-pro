@@ -1,0 +1,245 @@
+{
+  "version": "2.0.0",
+  "name": "AI-BOS Type Safety Validation",
+  "description": "Comprehensive auto-validation schema for type safety rules enforcement",
+  "rules": {
+    "nextRequestImports": {
+      "description": "Prevent NextRequest import violations",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "import.*NextRequest.*from.*middleware",
+          "import.*NextRequest.*from.*['\"].*middleware",
+          "export.*NextRequest",
+          "export.*\\{.*NextRequest.*\\}"
+        ],
+        "required": ["import.*NextRequest.*from.*['\"]next/server['\"]"]
+      }
+    },
+    "typescriptAntiPatterns": {
+      "description": "Prevent TypeScript anti-patterns",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          ":\\s*any\\b",
+          "as\\s+any\\b",
+          "const\\s+\\w+\\s*:\\s*\\w+\\s*=\\s*await\\s+\\w+\\.json\\(\\)",
+          "throw\\s+new\\s+Error\\(",
+          "export\\s+default\\s+function"
+        ],
+        "required": [
+          "unknown.*parse\\(",
+          "Schema\\.parse\\(",
+          "HttpError\\(",
+          "export\\s+(const|function|class)"
+        ]
+      }
+    },
+    "apiRouteRules": {
+      "description": "Enforce API route type safety",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "export\\s+async\\s+function\\s+\\w+\\([^)]*\\)\\s*\\{[^}]*\\}",
+          "Promise<any>",
+          "Promise<NextResponse>"
+        ],
+        "required": [
+          "NextRequestFromServer",
+          "SuccessResponse<.*>\\s*\\|\\s*ErrorResponse",
+          "validateRequest\\(",
+          "HttpError\\("
+        ]
+      }
+    },
+    "errorHandling": {
+      "description": "Enforce structured error handling",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "throw\\s+new\\s+Error\\(",
+          "console\\.error\\(",
+          "console\\.log\\("
+        ],
+        "required": [
+          "HttpError\\(",
+          "Logger\\.error\\(",
+          "try\\s*\\{",
+          "catch\\s*\\("
+        ]
+      }
+    },
+    "dataValidation": {
+      "description": "Enforce data validation with schemas",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "const\\s+\\w+\\s*:\\s*\\w+\\s*=\\s*await\\s+req\\.json\\(\\)",
+          "const\\s+\\w+\\s*=\\s*await\\s+req\\.json\\(\\)",
+          "req\\.json\\(\\)"
+        ],
+        "required": ["validateRequest\\(", "Schema\\.parse\\(", "z\\.object\\("]
+      }
+    },
+    "exportControl": {
+      "description": "Prevent export of framework types",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "export.*NextRequest",
+          "export.*NextResponse",
+          "export.*\\{.*NextRequest.*\\}",
+          "export.*\\{.*NextResponse.*\\}"
+        ]
+      }
+    },
+    "returnTypes": {
+      "description": "Enforce explicit return types",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "export\\s+async\\s+function\\s+\\w+\\([^)]*\\)\\s*\\{[^}]*\\}",
+          "function\\s+\\w+\\([^)]*\\)\\s*\\{[^}]*\\}"
+        ],
+        "required": [
+          "Promise<SuccessResponse<.*>\\s*\\|\\s*ErrorResponse>",
+          "Promise<NextResponse>",
+          ":\\s*\\w+\\s*\\{[^}]*\\}"
+        ]
+      }
+    },
+    "environmentVariables": {
+      "description": "Enforce environment variable validation",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "process\\.env\\.",
+          "process\\.env\\[",
+          "process\\.env\\s*\\?"
+        ],
+        "required": [
+          "envSchema\\.parse\\(",
+          "z\\.object\\(\\{[^}]*process\\.env[^}]*\\}\\)",
+          "env\\."
+        ]
+      }
+    },
+    "databaseInteraction": {
+      "description": "Enforce type-safe database operations",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "db\\.query\\(",
+          "db\\.execute\\(",
+          "db\\.raw\\(",
+          "SELECT.*FROM",
+          "INSERT.*INTO",
+          "UPDATE.*SET",
+          "DELETE.*FROM"
+        ],
+        "required": [
+          "db\\.[a-z]+\\.find",
+          "db\\.[a-z]+\\.create",
+          "db\\.[a-z]+\\.update",
+          "db\\.[a-z]+\\.delete",
+          "Schema\\.parse\\("
+        ]
+      }
+    },
+    "clientServerContract": {
+      "description": "Enforce shared schemas between client/server",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "type\\s+\\w+\\s*=\\s*\\{[^}]*\\}",
+          "interface\\s+\\w+\\s*\\{[^}]*\\}",
+          "export\\s+type\\s+\\w+\\s*="
+        ],
+        "required": [
+          "z\\.infer<",
+          "Schema\\.parse\\(",
+          "import.*Schema.*from.*shared"
+        ]
+      }
+    },
+    "testingRules": {
+      "description": "Enforce type-safe testing",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "expect\\(.*as\\s+\\w+\\)",
+          "test.*\\(.*as\\s+\\w+\\)",
+          "describe.*\\(.*as\\s+\\w+\\)"
+        ],
+        "required": [
+          "Schema\\.parse\\(",
+          "safeParse\\(",
+          "expect\\(.*\\.success\\)"
+        ]
+      }
+    },
+    "utilityTypes": {
+      "description": "Enforce safe type assertions",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "\\}\\s+as\\s+\\w+",
+          "\\}\\s+as\\s+\\w+\\[",
+          "\\}\\s+as\\s+\\w+<"
+        ],
+        "required": [
+          "\\}\\s+satisfies\\s+\\w+",
+          "\\}\\s+satisfies\\s+\\w+\\[",
+          "\\}\\s+satisfies\\s+\\w+<"
+        ]
+      }
+    },
+    "brandedTypes": {
+      "description": "Enforce branded types for critical values",
+      "severity": "error",
+      "patterns": {
+        "forbidden": [
+          "function\\s+\\w+\\(id:\\s*string\\)",
+          "function\\s+\\w+\\(email:\\s*string\\)",
+          "function\\s+\\w+\\(token:\\s*string\\)"
+        ],
+        "required": [
+          "type\\s+\\w+Id\\s*=\\s*string\\s*&",
+          "type\\s+\\w+Email\\s*=\\s*string\\s*&",
+          "type\\s+\\w+Token\\s*=\\s*string\\s*&"
+        ]
+      }
+    }
+  },
+  "filePatterns": {
+    "include": [
+      "**/*.ts",
+      "**/*.tsx",
+      "**/api/**/*.ts",
+      "**/middleware/**/*.ts",
+      "**/lib/**/*.ts",
+      "**/schemas/**/*.ts",
+      "**/shared/**/*.ts"
+    ],
+    "exclude": [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.next/**",
+      "**/*.test.ts",
+      "**/*.spec.ts",
+      "**/types/**/*.ts"
+    ]
+  },
+  "validation": {
+    "strict": true,
+    "autoFix": false,
+    "failOnError": true,
+    "reportFormat": "json"
+  },
+  "aiBehavior": {
+    "enforceRules": true,
+    "preventGeneration": true,
+    "explainViolations": true,
+    "suggestFixes": true
+  }
+}

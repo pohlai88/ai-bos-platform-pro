@@ -1,0 +1,36 @@
+{
+  "name": "@aibos/audit-logger",
+  "version": "1.0.0",
+  "description": "Comprehensive audit logging with tenant-level granularity for AI-BOS platform",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "test": "vitest",
+    "lint": "eslint src --ext .ts",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@aibos/types": "workspace:*",
+    "@aibos/logger": "workspace:*",
+    "zod": "^3.22.4",
+    "redis": "^4.6.10",
+    "@supabase/supabase-js": "^2.38.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.0.0",
+    "eslint": "^8.55.0"
+  },
+  "keywords": [
+    "audit",
+    "logging",
+    "compliance",
+    "aibos",
+    "platform"
+  ],
+  "author": "AI-BOS Team",
+  "license": "MIT"
+}

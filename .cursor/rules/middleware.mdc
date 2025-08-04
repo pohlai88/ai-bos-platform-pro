@@ -1,0 +1,571 @@
+---
+alwaysApply: false
+---
+# 🔧 MIDDLEWARE PREVENTION RULES
+
+## **CRITICAL: Middleware Anti-Patterns to Prevent**
+
+### **1. Export Rules**
+
+- **NEVER** export `NextRequest` from middleware files
+- **ALWAYS** use named exports, never default exports
+- **NEVER** re-export types from middleware
+- **ALWAYS** export only middleware functions
+
+### **2. Type Safety**
+
+- **ALWAYS** use branded types for request/response
+- **NEVER** use raw `NextRequest` in middleware
+- **ALWAYS** implement proper type conversion
+- **NEVER** skip type validation
+- **ALWAYS** use `MiddlewareFunction` interface
+
+### **3. Async Support**
+
+- **ALWAYS** make middleware functions async
+- **NEVER** use synchronous middleware for auth/validation
+- **ALWAYS** handle async operations properly
+- **NEVER** forget await in middleware composition
+
+### **4. Middleware Interface Enforcement**
+
+- **ALWAYS** use `MiddlewareFunction<I, O>` interface
+- **NEVER** define middleware without proper typing
+- **ALWAYS** specify input and output types
+- **NEVER** use `any` in middleware signatures
+
+### **5. Import Registry Usage**
+
+- **ALWAYS** use ImportRegistry for middleware access
+- **NEVER** import middleware directly
+- **ALWAYS** use `safeGet()` helper for registry access
+- **NEVER** assume middleware exists without checking
+
+### **6. Error Handling**
+
+- **ALWAYS** throw `HttpError` with status codes
+- **NEVER** throw generic `Error` objects
+- **ALWAYS** include proper HTTP status codes
+- **NEVER** skip error logging
+
+### **7. Circular Dependency Prevention**
+
+- **ALWAYS** register middleware via `registerMiddleware()`
+- **NEVER** create circular imports between middleware
+- **ALWAYS** use middleware manifest for validation
+- **NEVER** import middleware in other middleware files
+
+### **8. Test Enforcement**
+
+- **NEVER** test middleware functions directly
+- **ALWAYS** test middleware via route simulation
+- **NEVER** import middleware in unit tests
+- **ALWAYS** use integration tests for middleware validation
+
+## **CORRECT PATTERNS**
+
+### **Middleware Function Interface**
+
+```typescript
+// ✅ CORRECT - Proper middleware interface
+import { NextRequestFromServer, NextRequestFromAuth } from '../types/prevention/branded-types';
+
+type MiddlewareFunction<I extends Request = Request, O extends Request = Request> = (
+  req: I
+) => Promise<O>;
+
+export const requireAuth: MiddlewareFunction<NextRequestFromServer, NextRequestFromAuth> = async (
+  req
+) => {
+  const token = req.headers.get('authorization');
+  if (!token) {
+    throw new HttpError(401, 'Authorization required');
+  }
+  return req as NextRequestFromAuth;
+};
+```
+
+### **Async Middleware with Error Handling**
+
+```typescript
+// ✅ CORRECT - Async middleware with proper error handling
+import { HttpError } from '../lib/errors';
+import { Logger } from '../lib/logger';
+
+export const rateLimit: MiddlewareFunction<NextRequestFromServer, NextRequestFromServer> = async (
+  req
+) => {
+  try {
+    const clientId = req.headers.get('x-client-id');
+    if (!clientId) {
+      throw new HttpError(400, 'Client ID required');
+    }
+
+    // Async rate limiting logic
+    const isAllowed = await checkRateLimit(clientId);
+    if (!isAllowed) {
+      throw new HttpError(429, 'Rate limit exceeded');
+    }
+
+    return req;
+  } catch (error) {
+    Logger.error('middleware/rateLimit', error);
+    throw error;
+  }
+};
+```
+
+### **Safe Import Registry Usage**
+
+```typescript
+// ✅ CORRECT - Safe middleware access
+import { ImportRegistry } from '../registry/imports';
+
+function safeGet<T>(key: string): T {
+  const value = ImportRegistry.get(key);
+  if (!value) {
+    throw new Error(`Middleware "${key}" not registered`);
+  }
+  return value as T;
+}
+
+// Usage in routes
+const { requireAuth } = safeGet<{ requireAuth: typeof requireAuth }>('auth');
+const { rateLimit } = safeGet<{ rateLimit: typeof rateLimit }>('rateLimit');
+```
+
+### **Middleware Composition**
+
+```typescript
+// ✅ CORRECT - Async middleware composition
+export async function composeMiddleware(
+  req: NextRequestFromServer,
+  ...middlewares: MiddlewareFunction[]
+): Promise<NextRequestFromServer> {
+  let processedReq = req;
+
+  for (const middleware of middlewares) {
+    processedReq = await middleware(processedReq);
+  }
+
+  return processedReq;
+}
+
+// Usage
+const processedReq = await composeMiddleware(req, cors, rateLimit, requireAuth);
+```
+
+### **HTTP Error Class**
+
+```typescript
+// ✅ CORRECT - Structured HTTP errors
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'HttpError';
+  }
+}
+
+// Usage in middleware
+if (!token) {
+  throw new HttpError(401, 'Invalid token');
+}
+```
+
+### **Middleware Registration**
+
+```typescript
+// ✅ CORRECT - Safe middleware registration
+import { registerMiddleware } from '../registry/imports';
+
+// Register with metadata
+registerMiddleware('auth', {
+  requireAuth,
+  tags: ['secure', 'requires-auth'],
+  async: true,
+  inputType: 'NextRequestFromServer',
+  outputType: 'NextRequestFromAuth',
+});
+
+registerMiddleware('rateLimit', {
+  rateLimit,
+  tags: ['security'],
+  async: true,
+  inputType: 'NextRequestFromServer',
+  outputType: 'NextRequestFromServer',
+});
+```
+
+### **Integration Test Pattern**
+
+```typescript
+// ✅ CORRECT - Test middleware via routes
+test('GET /api/user applies requireAuth middleware', async () => {
+  const response = await fetch('/api/user');
+  expect(response.status).toBe(401);
+  expect(response.json()).resolves.toEqual({
+    status: 'error',
+    error: 'Authorization required',
+  });
+});
+
+test('POST /api/data applies rateLimit middleware', async () => {
+  const response = await fetch('/api/data', {
+    method: 'POST',
+    headers: { 'x-client-id': 'test-client' },
+  });
+  expect(response.status).toBe(200);
+});
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating middleware:**
+
+1. **ALWAYS** use `MiddlewareFunction<I, O>` interface
+2. **ALWAYS** make functions async
+3. **ALWAYS** throw `HttpError` with status codes
+4. **ALWAYS** use branded types
+5. **ALWAYS** register via `registerMiddleware()`
+6. **ALWAYS** include error logging
+
+### **When reviewing middleware:**
+
+1. **REJECT** synchronous auth/validation middleware
+2. **REJECT** middleware without proper typing
+3. **REJECT** direct middleware imports
+4. **REJECT** generic Error objects
+5. **REJECT** circular dependencies
+6. **REJECT** direct middleware testing
+
+## **ERROR PREVENTION**
+
+### **Stop and Fix These Patterns:**
+
+- ❌ `export default function middleware()`
+- ❌ `function requireAuth(req: any)`
+- ❌ `const { auth } = await import('./auth')`
+- ❌ `throw new Error('Unauthorized')`
+- ❌ `test('requireAuth', () => requireAuth(req))`
+- ❌ `import { requireAuth } from './auth'`
+
+### **Replace With:**
+
+- ✅ `export const requireAuth: MiddlewareFunction<...> = async (req) => {}`
+- ✅ `const { requireAuth } = safeGet<...>('auth')`
+- ✅ `throw new HttpError(401, 'Unauthorized')`
+- ✅ `test('route applies auth', () => fetch('/api/route'))`
+- ✅ `registerMiddleware('auth', { requireAuth })`
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** generate synchronous middleware for auth/validation
+2. **ALWAYS** use `MiddlewareFunction` interface
+3. **NEVER** import middleware directly
+4. **ALWAYS** throw `HttpError` with status codes
+5. **NEVER** suggest direct middleware testing
+6. **ALWAYS** register middleware via registry
+7. **NEVER** create circular dependencies
+
+## **VALIDATION CHECKLIST**
+
+Before generating any middleware, verify:
+
+- [ ] `MiddlewareFunction<I, O>` interface used
+- [ ] Function is async
+- [ ] Branded types used for input/output
+- [ ] `HttpError` thrown with status codes
+- [ ] Error logging included
+- [ ] Registered via `registerMiddleware()`
+- [ ] No circular dependencies
+- [ ] Named exports only
+- [ ] No direct imports in tests
+
+This rule ensures **foolproof middleware with comprehensive type safety and security**.
+# 🔧 MIDDLEWARE PREVENTION RULES
+
+## **CRITICAL: Middleware Anti-Patterns to Prevent**
+
+### **1. Export Rules**
+
+- **NEVER** export `NextRequest` from middleware files
+- **ALWAYS** use named exports, never default exports
+- **NEVER** re-export types from middleware
+- **ALWAYS** export only middleware functions
+
+### **2. Type Safety**
+
+- **ALWAYS** use branded types for request/response
+- **NEVER** use raw `NextRequest` in middleware
+- **ALWAYS** implement proper type conversion
+- **NEVER** skip type validation
+- **ALWAYS** use `MiddlewareFunction` interface
+
+### **3. Async Support**
+
+- **ALWAYS** make middleware functions async
+- **NEVER** use synchronous middleware for auth/validation
+- **ALWAYS** handle async operations properly
+- **NEVER** forget await in middleware composition
+
+### **4. Middleware Interface Enforcement**
+
+- **ALWAYS** use `MiddlewareFunction<I, O>` interface
+- **NEVER** define middleware without proper typing
+- **ALWAYS** specify input and output types
+- **NEVER** use `any` in middleware signatures
+
+### **5. Import Registry Usage**
+
+- **ALWAYS** use ImportRegistry for middleware access
+- **NEVER** import middleware directly
+- **ALWAYS** use `safeGet()` helper for registry access
+- **NEVER** assume middleware exists without checking
+
+### **6. Error Handling**
+
+- **ALWAYS** throw `HttpError` with status codes
+- **NEVER** throw generic `Error` objects
+- **ALWAYS** include proper HTTP status codes
+- **NEVER** skip error logging
+
+### **7. Circular Dependency Prevention**
+
+- **ALWAYS** register middleware via `registerMiddleware()`
+- **NEVER** create circular imports between middleware
+- **ALWAYS** use middleware manifest for validation
+- **NEVER** import middleware in other middleware files
+
+### **8. Test Enforcement**
+
+- **NEVER** test middleware functions directly
+- **ALWAYS** test middleware via route simulation
+- **NEVER** import middleware in unit tests
+- **ALWAYS** use integration tests for middleware validation
+
+## **CORRECT PATTERNS**
+
+### **Middleware Function Interface**
+
+```typescript
+// ✅ CORRECT - Proper middleware interface
+import { NextRequestFromServer, NextRequestFromAuth } from '../types/prevention/branded-types';
+
+type MiddlewareFunction<I extends Request = Request, O extends Request = Request> = (
+  req: I
+) => Promise<O>;
+
+export const requireAuth: MiddlewareFunction<NextRequestFromServer, NextRequestFromAuth> = async (
+  req
+) => {
+  const token = req.headers.get('authorization');
+  if (!token) {
+    throw new HttpError(401, 'Authorization required');
+  }
+  return req as NextRequestFromAuth;
+};
+```
+
+### **Async Middleware with Error Handling**
+
+```typescript
+// ✅ CORRECT - Async middleware with proper error handling
+import { HttpError } from '../lib/errors';
+import { Logger } from '../lib/logger';
+
+export const rateLimit: MiddlewareFunction<NextRequestFromServer, NextRequestFromServer> = async (
+  req
+) => {
+  try {
+    const clientId = req.headers.get('x-client-id');
+    if (!clientId) {
+      throw new HttpError(400, 'Client ID required');
+    }
+
+    // Async rate limiting logic
+    const isAllowed = await checkRateLimit(clientId);
+    if (!isAllowed) {
+      throw new HttpError(429, 'Rate limit exceeded');
+    }
+
+    return req;
+  } catch (error) {
+    Logger.error('middleware/rateLimit', error);
+    throw error;
+  }
+};
+```
+
+### **Safe Import Registry Usage**
+
+```typescript
+// ✅ CORRECT - Safe middleware access
+import { ImportRegistry } from '../registry/imports';
+
+function safeGet<T>(key: string): T {
+  const value = ImportRegistry.get(key);
+  if (!value) {
+    throw new Error(`Middleware "${key}" not registered`);
+  }
+  return value as T;
+}
+
+// Usage in routes
+const { requireAuth } = safeGet<{ requireAuth: typeof requireAuth }>('auth');
+const { rateLimit } = safeGet<{ rateLimit: typeof rateLimit }>('rateLimit');
+```
+
+### **Middleware Composition**
+
+```typescript
+// ✅ CORRECT - Async middleware composition
+export async function composeMiddleware(
+  req: NextRequestFromServer,
+  ...middlewares: MiddlewareFunction[]
+): Promise<NextRequestFromServer> {
+  let processedReq = req;
+
+  for (const middleware of middlewares) {
+    processedReq = await middleware(processedReq);
+  }
+
+  return processedReq;
+}
+
+// Usage
+const processedReq = await composeMiddleware(req, cors, rateLimit, requireAuth);
+```
+
+### **HTTP Error Class**
+
+```typescript
+// ✅ CORRECT - Structured HTTP errors
+export class HttpError extends Error {
+  constructor(
+    public status: number,
+    message: string
+  ) {
+    super(message);
+    this.name = 'HttpError';
+  }
+}
+
+// Usage in middleware
+if (!token) {
+  throw new HttpError(401, 'Invalid token');
+}
+```
+
+### **Middleware Registration**
+
+```typescript
+// ✅ CORRECT - Safe middleware registration
+import { registerMiddleware } from '../registry/imports';
+
+// Register with metadata
+registerMiddleware('auth', {
+  requireAuth,
+  tags: ['secure', 'requires-auth'],
+  async: true,
+  inputType: 'NextRequestFromServer',
+  outputType: 'NextRequestFromAuth',
+});
+
+registerMiddleware('rateLimit', {
+  rateLimit,
+  tags: ['security'],
+  async: true,
+  inputType: 'NextRequestFromServer',
+  outputType: 'NextRequestFromServer',
+});
+```
+
+### **Integration Test Pattern**
+
+```typescript
+// ✅ CORRECT - Test middleware via routes
+test('GET /api/user applies requireAuth middleware', async () => {
+  const response = await fetch('/api/user');
+  expect(response.status).toBe(401);
+  expect(response.json()).resolves.toEqual({
+    status: 'error',
+    error: 'Authorization required',
+  });
+});
+
+test('POST /api/data applies rateLimit middleware', async () => {
+  const response = await fetch('/api/data', {
+    method: 'POST',
+    headers: { 'x-client-id': 'test-client' },
+  });
+  expect(response.status).toBe(200);
+});
+```
+
+## **PREVENTION ENFORCEMENT**
+
+### **When generating middleware:**
+
+1. **ALWAYS** use `MiddlewareFunction<I, O>` interface
+2. **ALWAYS** make functions async
+3. **ALWAYS** throw `HttpError` with status codes
+4. **ALWAYS** use branded types
+5. **ALWAYS** register via `registerMiddleware()`
+6. **ALWAYS** include error logging
+
+### **When reviewing middleware:**
+
+1. **REJECT** synchronous auth/validation middleware
+2. **REJECT** middleware without proper typing
+3. **REJECT** direct middleware imports
+4. **REJECT** generic Error objects
+5. **REJECT** circular dependencies
+6. **REJECT** direct middleware testing
+
+## **ERROR PREVENTION**
+
+### **Stop and Fix These Patterns:**
+
+- ❌ `export default function middleware()`
+- ❌ `function requireAuth(req: any)`
+- ❌ `const { auth } = await import('./auth')`
+- ❌ `throw new Error('Unauthorized')`
+- ❌ `test('requireAuth', () => requireAuth(req))`
+- ❌ `import { requireAuth } from './auth'`
+
+### **Replace With:**
+
+- ✅ `export const requireAuth: MiddlewareFunction<...> = async (req) => {}`
+- ✅ `const { requireAuth } = safeGet<...>('auth')`
+- ✅ `throw new HttpError(401, 'Unauthorized')`
+- ✅ `test('route applies auth', () => fetch('/api/route'))`
+- ✅ `registerMiddleware('auth', { requireAuth })`
+
+## **AI BEHAVIOR RULES**
+
+1. **NEVER** generate synchronous middleware for auth/validation
+2. **ALWAYS** use `MiddlewareFunction` interface
+3. **NEVER** import middleware directly
+4. **ALWAYS** throw `HttpError` with status codes
+5. **NEVER** suggest direct middleware testing
+6. **ALWAYS** register middleware via registry
+7. **NEVER** create circular dependencies
+
+## **VALIDATION CHECKLIST**
+
+Before generating any middleware, verify:
+
+- [ ] `MiddlewareFunction<I, O>` interface used
+- [ ] Function is async
+- [ ] Branded types used for input/output
+- [ ] `HttpError` thrown with status codes
+- [ ] Error logging included
+- [ ] Registered via `registerMiddleware()`
+- [ ] No circular dependencies
+- [ ] Named exports only
+- [ ] No direct imports in tests
+
+This rule ensures **foolproof middleware with comprehensive type safety and security**.
